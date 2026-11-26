@@ -1,0 +1,28 @@
+*.ttf filter=lfs diff=lfs merge=lfs -text
+*.ico filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+*.jpg filter=lfs diff=lfs merge=lfs -text
+*.gif filter=lfs diff=lfs merge=lfs -text
+*.exe filter=lfs diff=lfs merge=lfs -text
+*.dll filter=lfs diff=lfs merge=lfs -text
+
+# 设置所有文本文件使用LF换行符：
+* text=auto eol=lf
+
+# 显式声明常见文本文件使用LF换行，保证跨平台检出一致
+*.slnx text eol=lf
+*.editorconfig text eol=lf
+*.gitattributes text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.targets text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+
+# 数值计算黄金数据按二进制处理，避免换行规范化破坏 sha256
+*.npy binary
+*.npz binary

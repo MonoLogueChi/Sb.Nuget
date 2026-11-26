@@ -1,0 +1,77 @@
+@use 'mixins' as mixins;
+
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--space-6);
+  background:
+    radial-gradient(circle at top, var(--color-primary-soft), transparent 55%),
+    var(--color-bg);
+}
+
+.auth-card {
+  @include mixins.card(var(--radius-lg), var(--shadow-md));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-8);
+
+  h1 {
+    margin: var(--space-1) 0 0;
+    font-size: 1.45rem;
+  }
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.15rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.auth-logo {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.auth-subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 0.7rem 1rem;
+}
+
+.auth-error {
+  margin: 0;
+}
+
+.auth-footnote {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+@include mixins.respond(md) {
+  .auth-card {
+    padding: var(--space-5);
+  }
+}

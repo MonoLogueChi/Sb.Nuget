@@ -1,0 +1,119 @@
+// Design tokens: SCSS maps for build-time logic and CSS custom properties for runtime theming.
+
+$breakpoints: (
+  sm: 480px,
+  md: 720px,
+  lg: 960px,
+);
+
+$space: (
+  1: 0.25rem,
+  2: 0.5rem,
+  3: 0.75rem,
+  4: 1rem,
+  5: 1.25rem,
+  6: 1.5rem,
+  8: 2rem,
+  10: 2.5rem,
+  12: 3rem,
+);
+
+:root {
+  color-scheme: light;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
+    sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-size-base: 1rem;
+  --line-height-base: 1.5;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --max-width: 1200px;
+  --header-height: 64px;
+
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-alt: #eef2f7;
+  --color-text: #1b2430;
+  --color-text-muted: #56606d;
+  --color-text-subtle: #6b7684;
+  --color-border: #d8dee7;
+  --color-border-strong: #b7c0cc;
+
+  --color-primary: #0a5aa8;
+  --color-primary-hover: #084a8c;
+  --color-primary-contrast: #ffffff;
+  --color-primary-soft: #e6f0fb;
+  --color-focus: #0a5aa8;
+
+  --color-success: #1a6b3c;
+  --color-success-soft: #e6f4ec;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+  --color-warning: #7a5200;
+  --color-warning-soft: #fff3d6;
+
+  --color-danger-border: #f0b7b2;
+  --color-warning-border: #e9d08a;
+  --color-success-border: #b6ddc4;
+
+  --color-code-bg: #0f1b2a;
+  --color-code-text: #e6eef9;
+
+  --color-icon-bg: #e8eef6;
+  --color-icon-fg: #3d6fa3;
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+
+  --shadow-sm: none;
+  --shadow-md: none;
+
+  @each $step, $value in $space {
+    --space-#{$step}: #{$value};
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-bg: #0e1319;
+    --color-surface: #151c25;
+    --color-surface-alt: #1c2633;
+    --color-text: #e8eef6;
+    --color-text-muted: #a3b0bf;
+    --color-text-subtle: #8b98a7;
+    --color-border: #2a3644;
+    --color-border-strong: #3c4a5a;
+
+    --color-primary: #7fbaf5;
+    --color-primary-hover: #9ccaf8;
+    --color-primary-contrast: #07121d;
+    --color-primary-soft: #17293d;
+    --color-focus: #9ccaf8;
+
+    --color-success: #66d29a;
+    --color-success-soft: #12291d;
+    --color-danger: #ff8b81;
+    --color-danger-soft: #331714;
+    --color-warning: #f0b429;
+    --color-warning-soft: #2e2410;
+
+    --color-danger-border: #6b2f2a;
+    --color-warning-border: #5c4a1c;
+    --color-success-border: #24553a;
+
+    --color-code-bg: #0a1017;
+    --color-code-text: #dbe7f3;
+
+    --color-icon-bg: #1d2c3d;
+    --color-icon-fg: #7fb6ea;
+
+    --shadow-sm: none;
+    --shadow-md: none;
+  }
+}

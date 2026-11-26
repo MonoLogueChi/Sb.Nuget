@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Packages.props" />
+    <File Path="src/Directory.Build.props" />
+    <File Path="src/Directory.Build.targets" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Sb.Nuget.Core/Sb.Nuget.Core.csproj" />
+    <Project Path="src/Sb.Nuget.Database.Sqlite/Sb.Nuget.Database.Sqlite.csproj" />
+    <Project Path="src/Sb.Nuget.Protocol/Sb.Nuget.Protocol.csproj" />
+    <Project Path="src/Sb.Nuget.Web/Sb.Nuget.Web.csproj" />
+    <Project Path="src/Sb.Nuget/Sb.Nuget.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sb.Nuget.Core.Tests/Sb.Nuget.Core.Tests.csproj" />
+    <Project Path="tests/Sb.Nuget.Protocol.Tests/Sb.Nuget.Protocol.Tests.csproj" />
+    <Project Path="tests/Sb.Nuget.Tests/Sb.Nuget.Tests.csproj" />
+    <Project Path="tests/Sb.Nuget.Web.Tests/Sb.Nuget.Web.Tests.csproj" />
+  </Folder>
+</Solution>

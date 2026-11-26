@@ -1,0 +1,76 @@
+# 发布说明
+
+`publish.ps1` 会构建前端，并发布 self-contained 单文件程序，不依赖目标机器安装 .NET 运行时。
+
+## 简单用法
+
+```powershell
+# 同时发布 Windows x64 和 Linux x64
+.\publish.ps1
+
+# 只发布 Windows x64
+.\publish.ps1 win
+
+# 只发布 Linux x64
+.\publish.ps1 linux
+
+# 清理旧输出后重新发布
+.\publish.ps1 -Clean
+
+# 跳过前端构建（前端已构建过）
+.\publish.ps1 -SkipFrontendBuild
+```
+
+## 参数
+
+| 参数 | 可选值 | 默认值 | 说明 |
+|---|---|---|---|
+| `Platform` | `all` / `win` / `linux` | `all` | 发布目标平台 |
+| `Clean` | 开关 | 关闭 | 发布前清理 `artifacts` 内容 |
+| `SkipFrontendBuild` | 开关 | 关闭 | 跳过 `bun install` / `bun run build` |
+
+## 输出
+
+```text
+artifacts/
+  win-x64/
+    Sb.Nuget.exe
+    Sb.Nuget.cmd
+    appsettings.json
+  linux-x64/
+    Sb.Nuget
+    Sb.Nuget.sh
+    appsettings.json
+```
+
+Windows：
+
+```powershell
+.\artifacts\win-x64\Sb.Nuget.cmd
+```
+
+Linux：
+
+```bash
+chmod +x artifacts/linux-x64/Sb.Nuget artifacts/linux-x64/Sb.Nuget.sh
+./artifacts/linux-x64/Sb.Nuget.sh
+```
+
+启动器会先切换到程序所在目录，再把单文件原生库的解包目录设置为程序目录下的 `.bundle`，避免受限环境无法写入 `%TEMP%\.net` 或 `/tmp/.net`。因此 `appsettings.json` 和默认的 `DataBase/` 都相对于程序目录解析。
+
+## 发布参数
+
+脚本固定使用：
+
+```text
+PublishSingleFile=true
+SelfContained=true
+IncludeNativeLibrariesForSelfExtract=true
+EnableCompressionInSingleFile=true
+```
+
+同时关闭调试符号、XML 文档、静态 Web 资产清单和 IIS `web.config`，发布目录只保留程序、启动器和 `appsettings.json`。
+
+## 配置
+
+发布目录中的 `appsettings.json` 是可编辑的运行时配置。完整配置说明见 [configuration.md](configuration.md)。

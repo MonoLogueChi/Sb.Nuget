@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="McMaster.Extensions.CommandLineUtils" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot/**" />
+    <Content Update="wwwroot/**" CopyToPublishDirectory="Never" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sb.Nuget.Core\Sb.Nuget.Core.csproj" />
+    <ProjectReference Include="..\Sb.Nuget.Database.Sqlite\Sb.Nuget.Database.Sqlite.csproj" />
+    <ProjectReference Include="..\Sb.Nuget.Web\Sb.Nuget.Web.csproj" />
+    <ProjectReference Include="..\Sb.Nuget.Protocol\Sb.Nuget.Protocol.csproj" />
+  </ItemGroup>
+
+</Project>

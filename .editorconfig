@@ -1,0 +1,124 @@
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+tab_width = 2
+
+[*.xaml]
+insert_final_newline = false
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+insert_final_newline = true
+
+# CA1873：结构化日志参数数组分配提示。
+# 批量改用 LoggerMessage 属于较大重构，这里降级为建议，避免构建警告。
+dotnet_diagnostic.CA1873.severity = suggestion
+
+# 大括号风格：方法/类型/属性/控制语句等换行（Allman）
+csharp_new_line_before_open_brace = all
+
+# using 指令排序 / 分组
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# var 风格（代码中大量使用 var）
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+
+# 常用代码风格偏好
+csharp_prefer_braces = true:suggestion
+csharp_style_throw_expression = true:suggestion
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+# 模式匹配 & null 检查
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:suggestion
+
+# 现代语法偏好
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+
+# 代码精简
+csharp_prefer_simple_default_expression = true:suggestion
+csharp_style_prefer_method_group_conversion = true:suggestion
+csharp_style_inlined_variable_declaration = true:suggestion
+csharp_prefer_static_local_function = true:suggestion
+csharp_style_unused_value_expression_statement_preference = discard_variable:suggestion
+
+# 表达式体 / 三元偏好
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+dotnet_style_prefer_conditional_expression_over_return = true:suggestion
+dotnet_style_prefer_conditional_expression_over_assignment = true:suggestion
+
+# 修饰符 / 只读
+dotnet_style_require_accessibility_modifiers = always:suggestion
+csharp_style_prefer_readonly_struct = true:suggestion
+
+# 缩进 switch / case
+csharp_indent_switch_labels = true
+csharp_indent_case_contents = true
+
+# this
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# 命名约定：字段与属性
+# - 私有字段（含 private static readonly）：前导下划线 + camelCase（例如 _myField、Lock _lock）
+# - protected/public 字段：PascalCase（不带下划线前缀，例如 MyField）
+# - 属性：PascalCase（例如 MyProperty）
+
+# 符号定义
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, internal
+
+dotnet_naming_symbols.protected_or_public_fields.applicable_kinds = field
+dotnet_naming_symbols.protected_or_public_fields.applicable_accessibilities = protected, public
+
+dotnet_naming_symbols.all_properties.applicable_kinds = property
+
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+
+# static readonly：仅 protected/public 用 PascalCase；
+# 私有/内部 static readonly 交给 private_fields 的下划线规则（private static readonly Lock _lock = new();）
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = readonly, static
+dotnet_naming_symbols.static_readonly_fields.applicable_accessibilities = protected, public
+
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal_case
+dotnet_naming_rule.constants_pascal.severity = suggestion
+
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal.style = pascal_case
+dotnet_naming_rule.static_readonly_pascal.severity = suggestion
+
+# 命名样式
+dotnet_naming_style.underscore_prefix_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_prefix_camel_case.required_prefix = _
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+# 规则绑定（均为 suggestion 级别）
+dotnet_naming_rule.private_fields_should_be_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_should_be_underscore.style = underscore_prefix_camel_case
+dotnet_naming_rule.private_fields_should_be_underscore.severity = suggestion
+
+dotnet_naming_rule.protected_public_fields_should_be_pascal.symbols = protected_or_public_fields
+dotnet_naming_rule.protected_public_fields_should_be_pascal.style = pascal_case
+dotnet_naming_rule.protected_public_fields_should_be_pascal.severity = suggestion
+
+dotnet_naming_rule.properties_should_be_pascal.symbols = all_properties
+dotnet_naming_rule.properties_should_be_pascal.style = pascal_case
+dotnet_naming_rule.properties_should_be_pascal.severity = suggestion
+
+

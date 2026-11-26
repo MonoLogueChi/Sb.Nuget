@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+
+    <PackageTags>NuGet</PackageTags>
+    <Description>Sb.Nuget's NuGet server implementation</Description>
+    <RootNamespace>Sb.Nuget.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sb.Nuget.Core\Sb.Nuget.Core.csproj" />
+  </ItemGroup>
+
+</Project>
