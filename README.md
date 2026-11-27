@@ -28,6 +28,23 @@ dotnet nuget push your-package.1.0.0.nupkg \
   --allow-insecure-connections
 ```
 
+递归推送当前目录下所有 `.nupkg`（必须显式指定源）：
+
+```powershell
+.\push-nupkgs.ps1 -Source bsd-nuget
+```
+
+常用参数：
+
+```powershell
+.\push-nupkgs.ps1 -Source bsd-nuget -AllowInsecureConnections
+.\push-nupkgs.ps1 -Source bsd-nuget -Path D:\packages -SkipDuplicate
+.\push-nupkgs.ps1 -Source bsd-nuget -ApiKey "your-api-key"
+.\push-nupkgs.ps1 -Source bsd-nuget -IncludeSymbols
+```
+
+`-Source` 是必填参数，可以为 NuGet 源名称或源 URL。如果没有传 `-ApiKey`，脚本会使用环境变量 `NUGET_API_KEY`（由 `dotnet nuget push` 自动读取）。默认不推送符号包，需要时加 `-IncludeSymbols`。
+
 ## Web UI
 
 Web UI 是一个 Vue SPA，源码位于 `src/Sb.Nuget.Web/ClientApp`。
