@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Sb.Nuget.Core;
@@ -89,6 +90,30 @@ public class Program
 
         // Optionally load secrets from files in the conventional path
         config.AddKeyPerFile("/run/secrets", optional: true);
+
+        // Kestrel expects "http://unix:/absolute/path.sock". Accept the
+        // shorter "unix:/absolute/path.sock" form as well.
+        var builtConfiguration = config.Build();
+        var overrides = new Dictionary<string, string>(
+          StringComparer.OrdinalIgnoreCase);
+        var endpoints = builtConfiguration.GetSection("Kestrel:Endpoints");
+
+        foreach (var endpoint in endpoints.GetChildren())
+        {
+          var url = endpoint["Url"];
+          if (url is not null &&
+              url.StartsWith("unix:", StringComparison.OrdinalIgnoreCase) &&
+              !url.StartsWith("http://unix:", StringComparison.OrdinalIgnoreCase))
+          {
+            overrides[$"{endpoint.Path}:Url"] =
+              $"http://unix:{url["unix:".Length..]}";
+          }
+        }
+
+        if (overrides.Count > 0)
+        {
+          config.AddInMemoryCollection(overrides);
+        }
       })
       .ConfigureLogging((context, logging) =>
       {

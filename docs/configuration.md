@@ -496,7 +496,7 @@ Linux/macOS 可以使用 Unix socket：
 "Kestrel": {
   "Endpoints": {
     "Unix": {
-      "Url": "unix:/var/run/sbnuget/sbnuget.sock"
+      "Url": "http://unix:/var/run/sbnuget/sbnuget.sock"
     }
   }
 }
@@ -504,10 +504,14 @@ Linux/macOS 可以使用 Unix socket：
 
 说明：
 
+- Kestrel 配置要求 `http://unix:/absolute/path.sock` 格式
+- socket 路径必须是绝对路径
 - 确保 socket 所在目录存在且对运行用户可写
+- Unix socket 路径长度通常限制在约 107 字节以内
 - 启动前删除残留 socket 文件，或由 systemd 的 `RuntimeDirectory` 管理
 - 可以使用 `curl --unix-socket /var/run/sbnuget/sbnuget.sock http://localhost/health` 测试
 - Windows 下建议使用 HTTP 端口；Unix socket 主要用于 Linux 部署
+- 为兼容旧配置，程序会自动把 `unix:/absolute/path.sock` 补成 `http://unix:/absolute/path.sock`
 
 ### 同时监听多个 endpoint
 
@@ -522,7 +526,7 @@ Linux/macOS 可以使用 Unix socket：
       "Protocols": "Http2"
     },
     "Unix": {
-      "Url": "unix:/var/run/sbnuget/sbnuget.sock"
+      "Url": "http://unix:/var/run/sbnuget/sbnuget.sock"
     }
   }
 }
