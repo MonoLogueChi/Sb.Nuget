@@ -168,10 +168,11 @@ foreach ($runtime in $targets) {
 @echo off
 cd /d "%~dp0"
 if exist "%~dp0.bundle" rmdir /s /q "%~dp0.bundle"
+if exist "%~dp0Data\.bundle" rmdir /s /q "%~dp0Data\.bundle"
 if not exist "%~dp0Data\.tmp" mkdir "%~dp0Data\.tmp"
 set "TMP=%~dp0Data\.tmp"
 set "TEMP=%~dp0Data\.tmp"
-set "DOTNET_BUNDLE_EXTRACT_BASE_DIR=%~dp0.bundle"
+set "DOTNET_BUNDLE_EXTRACT_BASE_DIR=%~dp0Data\.bundle"
 "%~dp0Sb.Nuget.exe" %*
 '@
     Set-Content -Path (Join-Path $output 'Sb.Nuget.cmd') -Value $launcher -Encoding ascii
@@ -182,12 +183,12 @@ set "DOTNET_BUNDLE_EXTRACT_BASE_DIR=%~dp0.bundle"
 set -eu
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$DIR"
-rm -rf "$DIR/.bundle"
+rm -rf "$DIR/.bundle" "$DIR/Data/.bundle"
 mkdir -p "$DIR/Data/.tmp"
 export TMPDIR="$DIR/Data/.tmp"
 export TMP="$DIR/Data/.tmp"
 export TEMP="$DIR/Data/.tmp"
-export DOTNET_BUNDLE_EXTRACT_BASE_DIR="$DIR/.bundle"
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR="$DIR/Data/.bundle"
 exec "$DIR/Sb.Nuget" "$@"
 '@
     [System.IO.File]::WriteAllText(

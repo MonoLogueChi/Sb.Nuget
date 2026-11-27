@@ -58,7 +58,7 @@ chmod +x artifacts/linux-x64/Sb.Nuget artifacts/linux-x64/Sb.Nuget.sh
 
 启动器会先切换到程序所在目录，并把 `TMP` / `TEMP` / `TMPDIR` 设置到程序目录下的 `Data/.tmp`。这样 ASP.NET Core 处理 multipart 上传不依赖系统临时目录权限。因此 `appsettings.json` 和默认的 `Data/` 都相对于程序目录解析。
 
-单文件程序仍需要把 SQLite 原生库解包到 `.bundle`。启动器会在每次启动前清理一次 `.bundle`；程序退出时不清理，目录会保留到下次启动时再删除。
+单文件程序仍需要把 SQLite 原生库解包到 `Data/.bundle`。启动器会在每次启动前清理一次 `Data/.bundle`；程序退出时不清理，目录会保留到下次启动时再删除。
 
 ## 发布参数
 
@@ -76,3 +76,5 @@ EnableCompressionInSingleFile=true
 ## 配置
 
 发布目录中的 `appsettings.json` 是可编辑的运行时配置。完整配置说明见 [configuration.md](configuration.md)。
+
+Linux systemd service 文件、目录权限、升级和备份见 [deployment.md](deployment.md)。

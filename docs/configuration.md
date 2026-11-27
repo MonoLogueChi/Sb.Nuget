@@ -49,6 +49,7 @@ Data/
   packages/
   symbols/
   .tmp/
+  .bundle/
 ```
 
 默认 SQLite 数据库路径：
