@@ -16,6 +16,31 @@ export interface UiConfig {
   uiAuthEnabled: boolean
 }
 
+export interface UiAdminPackage {
+  id: string
+  version: string
+  listed: boolean
+  isPrerelease: boolean
+  downloads: number
+  published: string
+}
+
+export interface UiAdminPackageResponse {
+  totalHits: number
+  data: UiAdminPackage[]
+}
+
+export interface UiAdminPackageKey {
+  id: string
+  version: string
+}
+
+export interface UiAdminBatchResult {
+  succeeded: number
+  failed: number
+  failures: string[]
+}
+
 export interface UiPackageSummary {
   id: string
   version: string

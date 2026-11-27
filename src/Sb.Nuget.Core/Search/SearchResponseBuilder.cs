@@ -24,7 +24,9 @@ public class SearchResponseBuilder : ISearchResponseBuilder
   }
 
   /// <inheritdoc/>
-  public SearchResponse BuildSearch(IReadOnlyList<PackageRegistration> packageRegistrations)
+  public SearchResponse BuildSearch(
+    IReadOnlyList<PackageRegistration> packageRegistrations,
+    long? totalHits = null)
   {
     var result = new List<SearchResult>();
 
@@ -63,7 +65,7 @@ public class SearchResponseBuilder : ISearchResponseBuilder
 
     return new SearchResponse
     {
-      TotalHits = result.Count,
+      TotalHits = totalHits ?? result.Count,
       Data = result,
       Context = SearchContext.Default(_url.GetPackageMetadataResourceUrl()),
     };

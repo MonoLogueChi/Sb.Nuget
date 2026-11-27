@@ -1,0 +1,47 @@
+.manage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-4) 0;
+}
+
+.manage-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.manage-selected {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.manage-table {
+  .manage-checkbox-cell {
+    width: 2.5rem;
+    text-align: center;
+  }
+
+  .manage-version {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
+
+.manage-result-count {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-subtle);
+  font-size: 0.85rem;
+}

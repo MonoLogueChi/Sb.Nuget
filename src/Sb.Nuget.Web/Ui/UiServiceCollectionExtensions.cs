@@ -31,6 +31,7 @@ public static class UiServiceCollectionExtensions
     services.AddSingleton<IAuthorizationHandler, UiAuthHandler>();
     services.AddSingleton<UiAuthService>();
     services.AddScoped<UiPackageService>();
+    services.AddScoped<UiAdminPackageService>();
     services.AddScoped<UiUploadService>();
     services.AddScoped<UiUrlBuilder>();
 

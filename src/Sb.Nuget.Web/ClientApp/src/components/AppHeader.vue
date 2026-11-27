@@ -12,6 +12,7 @@ const loggingOut = ref(false)
 const isPackages = computed(() => route.path === '/' || route.path.startsWith('/packages/'))
 const isUpload = computed(() => route.path === '/upload')
 const isConfigure = computed(() => route.path === '/configure')
+const isManage = computed(() => route.path === '/manage')
 const isStats = computed(() => route.path === '/stats')
 const username = computed(() => currentUser.value?.username ?? '')
 
@@ -61,6 +62,14 @@ async function handleLogout(): Promise<void> {
           :aria-current="isConfigure ? 'page' : undefined"
         >
           Configure
+        </RouterLink>
+        <RouterLink
+          class="nav-link"
+          to="/manage"
+          :class="{ 'is-active': isManage }"
+          :aria-current="isManage ? 'page' : undefined"
+        >
+          Manage
         </RouterLink>
         <RouterLink
           class="nav-link"

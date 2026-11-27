@@ -48,9 +48,12 @@ public class DatabaseSearchService : ISearchService
       request.PackageType,
       frameworks);
 
-    var packageIds = search
+    var matchingPackageIds = search
       .Select(p => p.Id)
-      .Distinct()
+      .Distinct();
+    var totalHits = await matchingPackageIds.LongCountAsync(cancellationToken);
+
+    var packageIds = matchingPackageIds
       .OrderBy(id => id)
       .Skip(request.Skip)
       .Take(request.Take);
@@ -85,7 +88,7 @@ public class DatabaseSearchService : ISearchService
       .Select(group => new PackageRegistration(group.Key, group.ToList()))
       .ToList();
 
-    return _searchBuilder.BuildSearch(groupedResults);
+    return _searchBuilder.BuildSearch(groupedResults, totalHits);
   }
 
   /// <inheritdoc/>

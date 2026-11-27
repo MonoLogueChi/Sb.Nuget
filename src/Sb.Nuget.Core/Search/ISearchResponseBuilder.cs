@@ -12,8 +12,13 @@ public interface ISearchResponseBuilder
   /// Build a search response from the matching package registrations.
   /// </summary>
   /// <param name="results">The package registrations that matched the search.</param>
+  /// <param name="totalHits">
+  /// The total number of matches, or <see langword="null"/> to use <paramref name="results"/>'s count.
+  /// </param>
   /// <returns>The search response.</returns>
-  SearchResponse BuildSearch(IReadOnlyList<PackageRegistration> results);
+  SearchResponse BuildSearch(
+    IReadOnlyList<PackageRegistration> results,
+    long? totalHits = null);
 
   /// <summary>
   /// Build an autocomplete response from a list of package IDs or versions.

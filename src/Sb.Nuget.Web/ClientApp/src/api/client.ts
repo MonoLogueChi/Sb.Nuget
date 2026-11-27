@@ -1,5 +1,8 @@
 import type {
   AuthUser,
+  UiAdminBatchResult,
+  UiAdminPackageKey,
+  UiAdminPackageResponse,
   UiConfig,
   UiLoginRequest,
   UiPackageDetail,
@@ -225,6 +228,39 @@ export async function getPackage(id: string, version?: string): Promise<UiPackag
 
 export async function getStatistics(): Promise<UiStatistics> {
   return await apiRequest<UiStatistics>('/api/ui/statistics')
+}
+
+export interface AdminSearchParams {
+  q?: string
+  listed?: boolean | null
+  skip?: number
+  take?: number
+}
+
+export async function getAdminPackages(
+  params: AdminSearchParams,
+): Promise<UiAdminPackageResponse> {
+  return await apiRequest<UiAdminPackageResponse>('/api/ui/admin/packages', {
+    query: {
+      q: params.q,
+      listed: params.listed === null || params.listed === undefined ? undefined : params.listed,
+      skip: params.skip ?? 0,
+      take: params.take ?? 50,
+    },
+  })
+}
+
+export async function setAdminPackagesListed(
+  packages: UiAdminPackageKey[],
+  listed: boolean,
+): Promise<UiAdminBatchResult> {
+  return await apiRequest<UiAdminBatchResult>(
+    `/api/ui/admin/packages/${listed ? 'list' : 'unlist'}`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ packages }),
+    },
+  )
 }
 
 export function uploadPackages(
