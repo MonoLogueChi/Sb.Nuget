@@ -28,7 +28,10 @@ public class PackageIndexingServiceTests
         _search = new Mock<ISearchIndexer>(MockBehavior.Strict);
         _time = new Mock<SystemTime>(MockBehavior.Loose);
         _deleter = new Mock<IPackageDeletionService>(MockBehavior.Strict);
-        _mockOptions = new();
+        _mockOptions = new()
+        {
+            PackageOverwriteWindowHours = 0,
+        };
         _retentionOptions = new();
         var options = new Mock<IOptionsSnapshot<SbNugetOptions>>(MockBehavior.Strict);
         options.Setup(o => o.Value).Returns(_mockOptions);

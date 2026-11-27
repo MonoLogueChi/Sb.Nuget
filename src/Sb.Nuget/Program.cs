@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Sb.Nuget.Core;
+using Sb.Nuget.Logging;
 using Sb.Nuget.Web;
 using McMaster.Extensions.CommandLineUtils;
 using Microsoft.AspNetCore.Hosting;
@@ -8,6 +10,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ZLogger;
+using ZLogger.Providers;
 
 namespace Sb.Nuget;
 
@@ -23,6 +27,8 @@ public class Program
   /// <returns>A task that completes when the server stops or the command finishes.</returns>
   public static async Task Main(string[] args)
   {
+    ConfigureTemporaryDirectory();
+
     var host = CreateHostBuilder(args).Build();
     if (!host.ValidateStartupOptions())
     {
@@ -90,7 +96,47 @@ public class Program
         // to create its source, which breaks single-file deployments for normal users.
         logging.ClearProviders();
         logging.AddConfiguration(context.Configuration.GetSection("Logging"));
-        logging.AddConsole();
+
+        var consoleEnabled = context.Configuration.GetValue<bool?>(
+          "Logging:Console:Enabled")
+          ?? context.HostingEnvironment.IsDevelopment();
+
+        if (consoleEnabled)
+        {
+          logging.AddZLoggerConsole(options => ConfigureZLogger(options));
+        }
+
+        var fileOptions = context.Configuration
+          .GetSection("Logging:File")
+          .Get<FileLoggingOptions>();
+
+        if (fileOptions is not { Enabled: true })
+        {
+          return;
+        }
+
+        var logDirectory = fileOptions.ResolvePath(
+          context.HostingEnvironment.ContentRootPath);
+        Directory.CreateDirectory(logDirectory);
+
+        var rollingInterval = Enum.TryParse<RollingInterval>(
+          fileOptions.RollingInterval,
+          ignoreCase: true,
+          out var parsedInterval)
+          ? parsedInterval
+          : RollingInterval.Day;
+        var rollingSizeKb = Math.Max(1, fileOptions.MaxFileSizeMB) * 1024;
+
+        logging.AddZLoggerRollingFile(options =>
+        {
+          options.FilePathSelector = (timestamp, sequence) =>
+            Path.Combine(
+              logDirectory,
+              $"{timestamp.ToLocalTime():yyyy-MM}_{sequence:000}.log");
+          options.RollingInterval = rollingInterval;
+          options.RollingSizeKB = rollingSizeKb;
+          ConfigureZLogger(options);
+        });
       })
       .ConfigureWebHostDefaults(web =>
       {
@@ -103,5 +149,44 @@ public class Program
 
         web.UseStartup<Startup>();
       });
+  }
+
+  private static void ConfigureZLogger(ZLoggerOptions options)
+  {
+    options.IncludeScopes = true;
+    options.UsePlainTextFormatter(formatter =>
+    {
+      formatter.SetPrefixFormatter(
+        $"{0:local-datetime} [{1:short}] ",
+        (in MessageTemplate template, in LogInfo info) =>
+          template.Format(info.Timestamp, info.LogLevel));
+    });
+  }
+
+  private static void ConfigureTemporaryDirectory()
+  {
+    var candidates = new[]
+    {
+      Path.Combine(Directory.GetCurrentDirectory(), "Data", ".tmp"),
+      Path.Combine(AppContext.BaseDirectory, "Data", ".tmp"),
+    };
+
+    foreach (var candidate in candidates)
+    {
+      try
+      {
+        Directory.CreateDirectory(candidate);
+
+        Environment.SetEnvironmentVariable("TMP", candidate);
+        Environment.SetEnvironmentVariable("TEMP", candidate);
+        Environment.SetEnvironmentVariable("TMPDIR", candidate);
+        return;
+      }
+      catch (Exception exception)
+      {
+        Console.Error.WriteLine(
+          $"Could not use temporary directory '{candidate}': {exception.Message}");
+      }
+    }
   }
 }

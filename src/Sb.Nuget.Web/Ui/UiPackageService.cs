@@ -87,10 +87,23 @@ public class UiPackageService
       },
       cancellationToken);
 
+    // The database returns packages in insertion order. The UI is version-ordered
+    // so that re-uploading a package does not move it around the package list.
+    var data = response.Data
+      .Select(result => new
+      {
+        Result = result,
+        Version = NuGetVersion.TryParse(result.Version, out var version) ? version : null,
+      })
+      .OrderByDescending(item => item.Version)
+      .ThenBy(item => item.Result.PackageId, StringComparer.OrdinalIgnoreCase)
+      .Select(item => MapSummary(item.Result))
+      .ToList();
+
     return new UiPackageSearchResponse
     {
       TotalHits = response.TotalHits,
-      Data = response.Data.Select(MapSummary).ToList(),
+      Data = data,
     };
   }
 

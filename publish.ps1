@@ -53,13 +53,74 @@ $targets = switch ($Platform) {
   'linux' { @('linux-x64') }
 }
 
-if ($Clean -and (Test-Path 'artifacts')) {
-  Write-Host 'Cleaning artifacts...'
-  try {
-    Get-ChildItem 'artifacts' -Force | Remove-Item -Recurse -Force -ErrorAction Stop
+function Move-LegacyData {
+  param([string]$Output)
+
+  if (-not (Test-Path $Output)) {
+    return
   }
-  catch {
-    throw "Could not clean artifacts. Close any running Sb.Nuget process and retry. $($_.Exception.Message)"
+
+  $dataRoot = Join-Path $Output 'Data'
+
+  foreach ($name in @('DataBase', 'packages', 'symbols', '.tmp')) {
+    $source = Join-Path $Output $name
+    if (-not (Test-Path $source) -or -not (Get-Item $source).PSIsContainer) {
+      continue
+    }
+
+    $destination = Join-Path $dataRoot $name
+    New-Item -ItemType Directory $destination -Force | Out-Null
+
+    foreach ($item in Get-ChildItem $source -Force) {
+      $target = Join-Path $destination $item.Name
+      if (Test-Path $target) {
+        Write-Warning "Keeping existing '$target'; skipping '$($item.FullName)'."
+        continue
+      }
+
+      try {
+        Move-Item -LiteralPath $item.FullName -Destination $target -ErrorAction Stop
+      }
+      catch {
+        Write-Warning "Could not move '$($item.FullName)' to '$target': $($_.Exception.Message)"
+      }
+    }
+
+    if (-not (Get-ChildItem $source -Force -ErrorAction SilentlyContinue)) {
+      Remove-Item $source -Force -ErrorAction SilentlyContinue
+    }
+    else {
+      Write-Warning "Some files under '$source' could not be moved."
+    }
+  }
+}
+
+Move-LegacyData $root
+foreach ($runtime in $targets) {
+  Move-LegacyData (Join-Path 'artifacts' $runtime)
+}
+
+if ($Clean -and (Test-Path 'artifacts')) {
+  Write-Host 'Cleaning generated files (preserving Data, Logs and legacy data directories)...'
+
+  $preservedNames = @('Data', 'Logs', 'DataBase', 'packages', 'symbols', '.tmp')
+
+  foreach ($runtime in $targets) {
+    $output = Join-Path 'artifacts' $runtime
+    if (-not (Test-Path $output)) {
+      continue
+    }
+
+    Get-ChildItem $output -Force |
+      Where-Object { $preservedNames -notcontains $_.Name } |
+      ForEach-Object {
+        try {
+          Remove-Item -Recurse -Force $_.FullName -ErrorAction Stop
+        }
+        catch {
+          Write-Warning "Could not remove '$($_.FullName)': $($_.Exception.Message)"
+        }
+      }
   }
 }
 
@@ -106,6 +167,10 @@ foreach ($runtime in $targets) {
     $launcher = @'
 @echo off
 cd /d "%~dp0"
+if exist "%~dp0.bundle" rmdir /s /q "%~dp0.bundle"
+if not exist "%~dp0Data\.tmp" mkdir "%~dp0Data\.tmp"
+set "TMP=%~dp0Data\.tmp"
+set "TEMP=%~dp0Data\.tmp"
 set "DOTNET_BUNDLE_EXTRACT_BASE_DIR=%~dp0.bundle"
 "%~dp0Sb.Nuget.exe" %*
 '@
@@ -117,6 +182,11 @@ set "DOTNET_BUNDLE_EXTRACT_BASE_DIR=%~dp0.bundle"
 set -eu
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$DIR"
+rm -rf "$DIR/.bundle"
+mkdir -p "$DIR/Data/.tmp"
+export TMPDIR="$DIR/Data/.tmp"
+export TMP="$DIR/Data/.tmp"
+export TEMP="$DIR/Data/.tmp"
 export DOTNET_BUNDLE_EXTRACT_BASE_DIR="$DIR/.bundle"
 exec "$DIR/Sb.Nuget" "$@"
 '@

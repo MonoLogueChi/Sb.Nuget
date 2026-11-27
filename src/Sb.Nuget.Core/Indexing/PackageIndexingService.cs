@@ -121,7 +121,7 @@ public class PackageIndexingService : IPackageIndexingService
       }
 
       var packageExists = await _packages.ExistsAsync(package.Id, package.Version, cancellationToken);
-      var allowOverwrite = packageExists && CanOverwrite(package);
+      var allowOverwrite = packageExists && await CanOverwriteAsync(package, cancellationToken);
 
       if (packageExists && !allowOverwrite)
       {
@@ -298,10 +298,37 @@ public class PackageIndexingService : IPackageIndexingService
     }
   }
 
-  private bool CanOverwrite(Package package)
+  private async Task<bool> CanOverwriteAsync(
+    Package package,
+    CancellationToken cancellationToken)
   {
-    return _options.Value.AllowPackageOverwrites == PackageOverwriteAllowed.True ||
-      (_options.Value.AllowPackageOverwrites == PackageOverwriteAllowed.PrereleaseOnly && package.IsPrerelease);
+    var overwrite = _options.Value.AllowPackageOverwrites;
+
+    if (overwrite == PackageOverwriteAllowed.True ||
+        (overwrite == PackageOverwriteAllowed.PrereleaseOnly && package.IsPrerelease))
+    {
+      return true;
+    }
+
+    var windowHours = _options.Value.PackageOverwriteWindowHours;
+    if (windowHours == 0)
+    {
+      return false;
+    }
+
+    var existing = await _packages.FindOrNullAsync(
+      package.Id,
+      package.Version,
+      includeUnlisted: true,
+      cancellationToken);
+
+    if (existing == null)
+    {
+      return false;
+    }
+
+    var cutoff = _time.UtcNow.AddHours(-(double)windowHours);
+    return existing.Published >= cutoff;
   }
 
   private async Task TryRollbackStorageAsync(

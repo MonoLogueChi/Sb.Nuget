@@ -53,6 +53,7 @@ public class UiConfigController : ControllerBase
     return Ok(new UiConfigDto
     {
       Title = _uiOptions.Value.Title,
+      SourceName = _uiOptions.Value.SourceName,
       IsReadOnlyMode = _options.Value.IsReadOnlyMode,
       MaxPackageSizeGiB = _options.Value.MaxPackageSizeGiB,
       StatisticsEnabled = _statistics.Value.EnableStatisticsPage,

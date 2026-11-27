@@ -9,6 +9,7 @@ export interface AppSettings extends UiConfig {
 
 const defaults: UiConfig = {
   title: 'Sb.Nuget',
+  sourceName: 'Sb.Nuget',
   isReadOnlyMode: false,
   maxPackageSizeGiB: 0,
   statisticsEnabled: true,

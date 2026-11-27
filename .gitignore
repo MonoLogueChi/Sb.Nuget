@@ -288,3 +288,7 @@ src/Sb.Nuget/wwwroot/
 
 # Local database / data directory
 DataBase/
+# Default runtime data directory
+Data/
+# Runtime logs
+Logs/

@@ -209,7 +209,7 @@ public class Startup
 
       sbnuget.MapEndpoints(endpoints);
 
-      endpoints.MapFallback(async context =>
+      endpoints.MapFallback("{*path}", async context =>
       {
         if (context.Request.Path.StartsWithSegments("/api") ||
           context.Request.Path.StartsWithSegments("/v3") ||

@@ -34,7 +34,10 @@ public class PackageIndexingServiceInMemoryTests
         _storage = new PackageStorageService(storageService, Mock.Of<ILogger<PackageStorageService>>());
 
         _search = new Mock<ISearchIndexer>(MockBehavior.Strict);
-        _options = new();
+        _options = new()
+        {
+            PackageOverwriteWindowHours = 0,
+        };
         _retentionOptions = new();
 
         var optionsSnapshot = new Mock<IOptionsSnapshot<SbNugetOptions>>();
@@ -132,6 +135,43 @@ public class PackageIndexingServiceInMemoryTests
 
         // Assert
         Assert.Equal(PackageIndexingResult.Success, result);
+    }
+
+    [Fact]
+    public async Task IndexIMAsync_WhenPackageUploadedWithinOverwriteWindow_AllowsOverwrite()
+    {
+        // Arrange
+        _options.AllowPackageOverwrites = PackageOverwriteAllowed.False;
+        _options.PackageOverwriteWindowHours = 24;
+        _time
+            .Setup(t => t.UtcNow)
+            .Returns(new DateTime(2024, 1, 1, 12, 0, 0, DateTimeKind.Utc));
+
+        var builder = new PackageBuilder
+        {
+            Id = "sb.nuget-test",
+            Version = NuGetVersion.Parse("1.0.0"),
+            Description = "Test Description",
+        };
+        builder.Authors.Add("Test Author");
+        var assemblyFile = GetType().Assembly.Location;
+        builder.Files.Add(new PhysicalPackageFile
+        {
+            SourcePath = assemblyFile,
+            TargetPath = "lib/Test.dll"
+        });
+        var stream = new MemoryStream();
+        builder.Save(stream);
+
+        _search.Setup(s => s.IndexAsync(It.Is<Package>(p => p.Id == builder.Id && p.Version.ToString() == builder.Version.ToString()), default)).Returns(Task.CompletedTask);
+
+        // Act
+        var first = await _target.IndexAsync(stream, default);
+        var second = await _target.IndexAsync(stream, default);
+
+        // Assert
+        Assert.Equal(PackageIndexingResult.Success, first);
+        Assert.Equal(PackageIndexingResult.Success, second);
     }
 
     [Fact]

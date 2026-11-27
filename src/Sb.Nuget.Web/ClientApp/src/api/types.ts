@@ -9,6 +9,7 @@ export interface UiLoginRequest {
 
 export interface UiConfig {
   title: string
+  sourceName: string
   isReadOnlyMode: boolean
   maxPackageSizeGiB: number
   statisticsEnabled: boolean

@@ -7,6 +7,7 @@ import LoginView from './views/LoginView.vue'
 import PackagesView from './views/PackagesView.vue'
 import PackageView from './views/PackageView.vue'
 import UploadView from './views/UploadView.vue'
+import ConfigureView from './views/ConfigureView.vue'
 import StatsView from './views/StatsView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 
@@ -34,6 +35,12 @@ const routes: RouteRecordRaw[] = [
     name: 'upload',
     component: UploadView,
     meta: { title: 'Upload' },
+  },
+  {
+    path: '/configure',
+    name: 'configure',
+    component: ConfigureView,
+    meta: { title: 'Configure source' },
   },
   {
     path: '/stats',

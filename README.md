@@ -65,7 +65,7 @@ bun run build
 # 只发布 Linux x64
 .\publish.ps1 linux
 
-# 清理旧输出
+# 清理旧输出（保留 Data/ 数据目录）
 .\publish.ps1 -Clean
 ```
 
@@ -96,6 +96,8 @@ chmod +x artifacts/linux-x64/Sb.Nuget artifacts/linux-x64/Sb.Nuget.sh
 ./artifacts/linux-x64/Sb.Nuget.sh
 ```
 
+SQLite 原生库需要单文件运行时解包到 `.bundle`。启动器会在每次启动前清理一次 `.bundle`；程序退出时不清理，目录会保留到下次启动时再删除。
+
 如果直接运行 `Sb.Nuget.exe` 出现 `Failed to create directory [%TEMP%\.net\Sb.Nuget\...]`，说明当前环境不允许 apphost 在临时目录解包原生库；改用 `Sb.Nuget.cmd` 即可。它把解包目录设置到程序目录下的 `.bundle`。
 
 发布细节见 [docs/publishing.md](docs/publishing.md)。
@@ -115,16 +117,23 @@ chmod +x artifacts/linux-x64/Sb.Nuget artifacts/linux-x64/Sb.Nuget.sh
 
 ## 配置
 
-编辑 `src/Sb.Nuget/appsettings.json`。默认数据库为：
+编辑 `src/Sb.Nuget/appsettings.json`。默认所有数据放在 `Data/`：
 
 ```text
-DataBase/sb.nuget.db
+Data/
+  DataBase/sb.nuget.db
+  packages/
+  symbols/
+  .tmp/
 ```
 
 当前仅支持：
 
 - `Database:Type`：`Sqlite`
 - `Storage:Type`：`FileSystem`
+- `PackageOverwriteWindowHours`：上传后允许覆盖的小时数，默认 `24`
+
+日志使用 ZLogger，默认写入 `Logs/`，按月滚动、单文件 30 MB，日志永久保留。生产环境默认不输出到命令行，可通过 `Logging:Console:Enabled` 打开。
 
 完整配置说明（包括 HTTP 端口、h2c、Unix socket）见 [docs/configuration.md](docs/configuration.md)。
 

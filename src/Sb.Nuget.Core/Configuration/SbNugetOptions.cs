@@ -37,6 +37,13 @@ public class SbNugetOptions
     public PackageOverwriteAllowed AllowPackageOverwrites { get; set; } = PackageOverwriteAllowed.False;
 
     /// <summary>
+    /// The number of hours after a package was uploaded during which the same
+    /// package id and version may be overwritten. Set to <c>0</c> to disable
+    /// the time window.
+    /// </summary>
+    public uint PackageOverwriteWindowHours { get; set; } = 24;
+
+    /// <summary>
     /// If true, disables package pushing, deleting, and re-listing.
     /// </summary>
     public bool IsReadOnlyMode { get; set; } = false;

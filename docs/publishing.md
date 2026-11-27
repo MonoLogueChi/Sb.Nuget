@@ -26,7 +26,7 @@
 | 参数 | 可选值 | 默认值 | 说明 |
 |---|---|---|---|
 | `Platform` | `all` / `win` / `linux` | `all` | 发布目标平台 |
-| `Clean` | 开关 | 关闭 | 发布前清理 `artifacts` 内容 |
+| `Clean` | 开关 | 关闭 | 发布前清理生成文件；保留 `Data` |
 | `SkipFrontendBuild` | 开关 | 关闭 | 跳过 `bun install` / `bun run build` |
 
 ## 输出
@@ -56,7 +56,9 @@ chmod +x artifacts/linux-x64/Sb.Nuget artifacts/linux-x64/Sb.Nuget.sh
 ./artifacts/linux-x64/Sb.Nuget.sh
 ```
 
-启动器会先切换到程序所在目录，再把单文件原生库的解包目录设置为程序目录下的 `.bundle`，避免受限环境无法写入 `%TEMP%\.net` 或 `/tmp/.net`。因此 `appsettings.json` 和默认的 `DataBase/` 都相对于程序目录解析。
+启动器会先切换到程序所在目录，并把 `TMP` / `TEMP` / `TMPDIR` 设置到程序目录下的 `Data/.tmp`。这样 ASP.NET Core 处理 multipart 上传不依赖系统临时目录权限。因此 `appsettings.json` 和默认的 `Data/` 都相对于程序目录解析。
+
+单文件程序仍需要把 SQLite 原生库解包到 `.bundle`。启动器会在每次启动前清理一次 `.bundle`；程序退出时不清理，目录会保留到下次启动时再删除。
 
 ## 发布参数
 

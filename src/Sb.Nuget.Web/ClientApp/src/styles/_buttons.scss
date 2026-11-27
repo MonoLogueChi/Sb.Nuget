@@ -58,3 +58,37 @@
   padding: 0.35rem 0.65rem;
   font-size: 0.85rem;
 }
+
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring;
+  }
+
+  &.is-copied {
+    border-color: var(--color-success-border);
+    color: var(--color-success);
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}

@@ -41,6 +41,11 @@ public sealed class UiConfigDto
   public string Title { get; init; }
 
   /// <summary>
+  /// The default NuGet source name shown on the configure page.
+  /// </summary>
+  public string SourceName { get; init; }
+
+  /// <summary>
   /// Whether package uploads are disabled.
   /// </summary>
   public bool IsReadOnlyMode { get; init; }

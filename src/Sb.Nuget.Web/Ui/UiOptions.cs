@@ -11,6 +11,11 @@ public class UiOptions
   public string Title { get; set; } = "Sb.Nuget";
 
   /// <summary>
+  /// The default NuGet source name shown on the configure page.
+  /// </summary>
+  public string SourceName { get; set; } = "Sb.Nuget";
+
+  /// <summary>
   /// The number of packages shown per page.
   /// </summary>
   public int PageSize { get; set; } = 20;

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NuGet.Packaging;
@@ -17,33 +18,26 @@ namespace Sb.Nuget.Web.Ui;
 /// </summary>
 public class UiUploadService
 {
-  private const int MaxParallelUploads = 4;
-
-  private readonly IPackageIndexingService _packages;
-  private readonly ISymbolIndexingService _symbols;
+  private readonly IServiceScopeFactory _scopeFactory;
   private readonly IOptionsSnapshot<SbNugetOptions> _options;
   private readonly ILogger<UiUploadService> _logger;
 
   /// <summary>
   /// Creates a new UI upload service.
   /// </summary>
-  /// <param name="packages">The package indexer.</param>
-  /// <param name="symbols">The symbol indexer.</param>
+  /// <param name="scopeFactory">The service scope factory used to isolate each uploaded file.</param>
   /// <param name="options">The Sb.Nuget options.</param>
   /// <param name="logger">The logger.</param>
   public UiUploadService(
-    IPackageIndexingService packages,
-    ISymbolIndexingService symbols,
+    IServiceScopeFactory scopeFactory,
     IOptionsSnapshot<SbNugetOptions> options,
     ILogger<UiUploadService> logger)
   {
-    ArgumentNullException.ThrowIfNull(packages);
-    ArgumentNullException.ThrowIfNull(symbols);
+    ArgumentNullException.ThrowIfNull(scopeFactory);
     ArgumentNullException.ThrowIfNull(options);
     ArgumentNullException.ThrowIfNull(logger);
 
-    _packages = packages;
-    _symbols = symbols;
+    _scopeFactory = scopeFactory;
     _options = options;
     _logger = logger;
   }
@@ -86,28 +80,18 @@ public class UiUploadService
         "Only .nupkg and .snupkg files are supported.");
     }
 
-    var parallelOptions = new ParallelOptions
+    // Index one file at a time. Each file gets its own scope so package and symbol
+    // indexing never share a DbContext with another file in the same batch.
+    foreach (var index in packageIndexes)
     {
-      MaxDegreeOfParallelism = MaxParallelUploads,
-      CancellationToken = cancellationToken,
-    };
-
-    await Parallel.ForEachAsync(
-      packageIndexes,
-      parallelOptions,
-      async (index, token) =>
-      {
-        results[index] = await IndexFileAsync(files[index], "package", token);
-      });
+      results[index] = await IndexFileAsync(files[index], "package", cancellationToken);
+    }
 
     // Symbol indexing requires the corresponding package to exist, so this must run after packages.
-    await Parallel.ForEachAsync(
-      symbolIndexes,
-      parallelOptions,
-      async (index, token) =>
-      {
-        results[index] = await IndexFileAsync(files[index], "symbol", token);
-      });
+    foreach (var index in symbolIndexes)
+    {
+      results[index] = await IndexFileAsync(files[index], "symbol", cancellationToken);
+    }
 
     return new UiUploadResponse
     {
@@ -151,13 +135,17 @@ public class UiUploadService
 
       stream.Position = 0;
 
+      await using var scope = _scopeFactory.CreateAsyncScope();
+
       if (kind == "symbol")
       {
-        var result = await _symbols.IndexAsync(stream, cancellationToken);
+        var symbols = scope.ServiceProvider.GetRequiredService<ISymbolIndexingService>();
+        var result = await symbols.IndexAsync(stream, cancellationToken);
         return MapSymbolResult(file.FileName, packageId, packageVersion, result);
       }
 
-      var packageResult = await _packages.IndexAsync(stream, cancellationToken);
+      var packages = scope.ServiceProvider.GetRequiredService<IPackageIndexingService>();
+      var packageResult = await packages.IndexAsync(stream, cancellationToken);
       return MapPackageResult(file.FileName, packageId, packageVersion, packageResult);
     }
     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
