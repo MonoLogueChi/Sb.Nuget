@@ -19,13 +19,25 @@
 
 # 跳过前端构建（前端已构建过）
 .\publish.ps1 -SkipFrontendBuild
+
+# 发布到 /nuget/ 子路径
+.\publish.ps1 -BasePath /nuget/
 ```
+
+`-BasePath /nuget/` 会：
+
+- 用 `VITE_BASE_PATH=/nuget/` 构建前端
+- 把发布目录 `appsettings.json` 的 `PathBase` 设置为 `/nuget`
+- 适配 Vue Router、API 请求、静态资源和 Configure 页面生成的源地址
+
+如果配合 `-SkipFrontendBuild` 使用，必须确保之前已经用相同的 `VITE_BASE_PATH` 构建过前端。
 
 ## 参数
 
 | 参数 | 可选值 | 默认值 | 说明 |
 |---|---|---|---|
 | `Platform` | `all` / `win` / `linux` | `all` | 发布目标平台 |
+| `BasePath` | 路径字符串 | 空 | 应用的子路径，例如 `/nuget/`；会同时设置前端 base 和发布配置的 `PathBase` |
 | `Clean` | 开关 | 关闭 | 发布前清理生成文件；保留 `Data` |
 | `SkipFrontendBuild` | 开关 | 关闭 | 跳过 `bun install` / `bun run build` |
 

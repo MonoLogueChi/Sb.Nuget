@@ -5,12 +5,40 @@ param(
   [string]$Platform = 'all',
 
   [switch]$Clean,
-  [switch]$SkipFrontendBuild
+  [switch]$SkipFrontendBuild,
+
+  [string]$BasePath = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Set-Location $root
+
+function Normalize-BasePath {
+  param([string]$Value)
+
+  if ([string]::IsNullOrWhiteSpace($Value) -or $Value.Trim() -eq '/') {
+    return ''
+  }
+
+  $normalized = $Value.Trim()
+  if (-not $normalized.StartsWith('/')) {
+    $normalized = "/$normalized"
+  }
+
+  return $normalized.TrimEnd('/')
+}
+
+$normalizedBasePath = Normalize-BasePath $BasePath
+$viteBasePath = if ($normalizedBasePath) { "$normalizedBasePath/" } else { '/' }
+$env:VITE_BASE_PATH = $viteBasePath
+
+Write-Host "Frontend base path: $viteBasePath"
+Write-Host "Application PathBase: $(if ($normalizedBasePath) { $normalizedBasePath } else { '' })"
+
+if ($SkipFrontendBuild -and $normalizedBasePath) {
+  Write-Warning 'BasePath was specified with -SkipFrontendBuild. Make sure the frontend was already built with the same VITE_BASE_PATH.'
+}
 
 function Assert-Command {
   param(
@@ -161,6 +189,18 @@ foreach ($runtime in $targets) {
 
   if (Test-Path (Join-Path $output 'wwwroot')) {
     Write-Warning "The publish output for $runtime contains wwwroot. Frontend assets should be embedded."
+  }
+
+  $configPath = Join-Path $output 'appsettings.json'
+  if (Test-Path $configPath) {
+    $config = Get-Content $configPath -Raw | ConvertFrom-Json
+    $config | Add-Member -NotePropertyName PathBase -NotePropertyValue $normalizedBasePath -Force
+    $config |
+      ConvertTo-Json -Depth 20 |
+      Set-Content -Path $configPath -Encoding utf8 -NoNewline
+  }
+  else {
+    Write-Warning "appsettings.json was not found in '$output'. PathBase was not applied."
   }
 
   if ($runtime.StartsWith('win-')) {
