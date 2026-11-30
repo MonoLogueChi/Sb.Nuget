@@ -1,0 +1,149 @@
+@page
+@model Sb.Nuget.Pages.ConfigureModel
+
+<section class="page configure-page">
+  <div class="page-header">
+    <h1>Configure source</h1>
+    <p class="page-subtitle">Restore packages from this private source, or publish packages to it.</p>
+  </div>
+
+  <div class="alert alert-warning configure-security-note" role="note">
+    <p>
+      <strong>Local-only credentials:</strong> Username, password and API key are used only in this
+      browser to build the commands and NuGet.config below. They are never sent to this server.
+    </p>
+  </div>
+
+  <div class="configure-grid">
+    <section class="card content-card">
+      <h2>Source</h2>
+      <dl class="source-details">
+        <div class="source-row">
+          <dt>Name</dt>
+          <dd>
+            <code class="source-value" id="source-name">@Model.SourceName</code>
+            <partial name="_CopyTargetButton" model="@("source-name")" />
+          </dd>
+        </div>
+        <div class="source-row">
+          <dt>URL</dt>
+          <dd>
+            <code class="source-value" id="source-url">@Model.SourceUrl</code>
+            <partial name="_CopyTargetButton" model="@("source-url")" />
+          </dd>
+        </div>
+      </dl>
+      <p class="configure-note">Default name: <code>Ui:SourceName</code>.</p>
+    </section>
+
+    <section class="card content-card">
+      <h2>Restore from this source</h2>
+      <p class="configure-note">
+        For a private source, configure the same username and password on the server in
+        <code>Authentication:Credentials</code>. These credentials are only used for restore;
+        they are not the push API key.
+      </p>
+
+      <div class="credential-grid">
+        <label class="field">
+          <span>Username</span>
+          <input id="configure-username" type="text" autocomplete="username" spellcheck="false" placeholder="publisher" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="configure-password" type="password" autocomplete="current-password" placeholder="password" />
+        </label>
+      </div>
+
+      <h3>.NET CLI</h3>
+      <div class="configure-command">
+        <code id="dotnet-add-source">@Model.DotnetAddSource</code>
+        <partial name="_CopyTargetButton" model="@("dotnet-add-source")" />
+      </div>
+
+      <h3>NuGet CLI</h3>
+      <div class="configure-command">
+        <code id="nuget-add-source">@Model.NugetAddSource</code>
+        <partial name="_CopyTargetButton" model="@("nuget-add-source")" />
+      </div>
+
+      <h3>NuGet.config</h3>
+      <p class="configure-note">
+        Add this to a repository-level <code>NuGet.config</code>, or merge the sections into your
+        user-level NuGet config. XML credentials require the source name to be a valid XML element
+        name; use a name without spaces, such as <code>Sb.Nuget</code>.
+      </p>
+      <div class="configure-command configure-command-stack">
+        <pre><code id="nuget-config">@Model.NugetConfig</code></pre>
+        <partial name="_CopyTargetButton" model="@("nuget-config")" />
+      </div>
+      <p class="configure-note">
+        <code>ClearTextPassword</code> stores the password as plain text. On Windows you can instead
+        use <code>dotnet nuget add source</code> without
+        <code>--store-password-in-clear-text</code> to store an encrypted password.
+      </p>
+    </section>
+
+    <section class="card content-card">
+      <h2>Publish a package</h2>
+      <p class="configure-note">
+        Push uses an API key configured on the server in <code>Authentication:ApiKeys</code>.
+        API keys are not used for restore.
+      </p>
+
+      <label class="field">
+        <span>API key</span>
+        <input id="configure-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your API key" />
+      </label>
+
+      <h3>dotnet CLI</h3>
+      <div class="configure-command">
+        <code id="dotnet-push">@Model.DotnetPush</code>
+        <partial name="_CopyTargetButton" model="@("dotnet-push")" />
+      </div>
+
+      <h3>NuGet CLI</h3>
+      <div class="configure-command">
+        <code id="nuget-push">nuget push package.nupkg -Source "@Model.SourceName" -ApiKey "&lt;your-api-key&gt;"</code>
+        <partial name="_CopyTargetButton" model="@("nuget-push")" />
+      </div>
+
+      <h3>Permanently save the API key</h3>
+      <p class="configure-note">
+        <code>dotnet nuget push</code> reads <code>NUGET_API_KEY</code> when <code>--api-key</code>
+        is omitted. Set it once per user and reopen the terminal.
+      </p>
+
+      <h3>Windows</h3>
+      <div class="configure-command">
+        <code id="save-api-windows">[Environment]::SetEnvironmentVariable("NUGET_API_KEY", "&lt;your-api-key&gt;", "User")</code>
+        <partial name="_CopyTargetButton" model="@("save-api-windows")" />
+      </div>
+      <p class="configure-note">After setting the variable, push without <code>--api-key</code>:</p>
+      <div class="configure-command">
+        <code id="push-without-key">dotnet nuget push &lt;package.nupkg&gt; --source "@Model.SourceName" --allow-insecure-connections</code>
+        <partial name="_CopyTargetButton" model="@("push-without-key")" />
+      </div>
+
+      <h3>Linux / macOS</h3>
+      <div class="configure-command">
+        <code id="save-api-linux">echo 'export NUGET_API_KEY="&lt;your-api-key&gt;"' &gt;&gt; ~/.bashrc</code>
+        <partial name="_CopyTargetButton" model="@("save-api-linux")" />
+      </div>
+      <p class="configure-note">
+        Reload the shell with <code>source ~/.bashrc</code>, then use the same
+        <code>dotnet nuget push</code> command without <code>--api-key</code>.
+      </p>
+
+      <h3>nuget.exe</h3>
+      <div class="configure-command">
+        <code id="save-api-nuget">nuget setApiKey "&lt;your-api-key&gt;" -Source "@Model.SourceUrl"</code>
+        <partial name="_CopyTargetButton" model="@("save-api-nuget")" />
+      </div>
+      <p class="configure-note">
+        API key persistence is separate from private-source restore credentials. For restore, use
+        <code>Authentication:Credentials</code> and <code>packageSourceCredentials</code> as shown above.
+      </p>
+    </section>
+  </div>
+</section>

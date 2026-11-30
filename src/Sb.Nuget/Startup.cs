@@ -65,6 +65,7 @@ public class Startup
 
     services.AddHealthChecks();
 
+    services.AddRazorPages();
     services.AddCors();
   }
 
@@ -145,7 +146,7 @@ public class Startup
           typeof(Startup).Assembly,
           "wwwroot");
 
-        if (embeddedProvider.GetFileInfo("index.html").Exists)
+        if (embeddedProvider.GetFileInfo("site.css").Exists)
         {
           env.WebRootFileProvider = embeddedProvider;
         }
@@ -158,30 +159,8 @@ public class Startup
       }
     }
 
-    // Authentication must run before the SPA gate and static files.
+    // Authentication must run before static files and Razor Pages.
     app.UseAuthentication();
-
-    app.Use(async (context, next) =>
-    {
-      var uiAuth = context.RequestServices
-        .GetRequiredService<IOptions<UiAuthOptions>>()
-        .Value;
-
-      if (uiAuth.Enabled &&
-        context.Request.Path.Equals("/index.html", StringComparison.OrdinalIgnoreCase))
-      {
-        var result = await context.AuthenticateAsync(UiAuthConstants.Scheme);
-        if (!result.Succeeded)
-        {
-          context.Response.Redirect($"{context.Request.PathBase}/login");
-          return;
-        }
-      }
-
-      await next();
-    });
-
-    // Do not use UseDefaultFiles; the root path is handled by the SPA fallback below.
     app.UseStaticFiles();
     app.UseRouting();
     app.UseRateLimiter();
@@ -208,45 +187,7 @@ public class Startup
       var sbnuget = new SbNugetEndpointBuilder();
 
       sbnuget.MapEndpoints(endpoints);
-
-      endpoints.MapFallback("{*path}", async context =>
-      {
-        if (context.Request.Path.StartsWithSegments("/api") ||
-          context.Request.Path.StartsWithSegments("/v3") ||
-          context.Request.Path.Equals(options.HealthCheck.Path, StringComparison.OrdinalIgnoreCase))
-        {
-          context.Response.StatusCode = StatusCodes.Status404NotFound;
-          return;
-        }
-
-        var isLoginPage = context.Request.Path.Equals(
-          "/login",
-          StringComparison.OrdinalIgnoreCase);
-
-        var uiAuth = context.RequestServices
-          .GetRequiredService<IOptions<UiAuthOptions>>()
-          .Value;
-
-        if (uiAuth.Enabled && !isLoginPage)
-        {
-          var result = await context.AuthenticateAsync(UiAuthConstants.Scheme);
-          if (!result.Succeeded)
-          {
-            context.Response.Redirect($"{context.Request.PathBase}/login");
-            return;
-          }
-        }
-
-        var index = env.WebRootFileProvider.GetFileInfo("index.html");
-        if (!index.Exists)
-        {
-          context.Response.StatusCode = StatusCodes.Status404NotFound;
-          return;
-        }
-
-        context.Response.ContentType = "text/html; charset=utf-8";
-        await context.Response.SendFileAsync(index);
-      });
+      endpoints.MapRazorPages();
     });
   }
 }

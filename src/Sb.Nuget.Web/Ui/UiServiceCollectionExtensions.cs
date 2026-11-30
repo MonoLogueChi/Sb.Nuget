@@ -30,6 +30,7 @@ public static class UiServiceCollectionExtensions
 
     services.AddSingleton<IAuthorizationHandler, UiAuthHandler>();
     services.AddSingleton<UiAuthService>();
+    services.AddSingleton<UiMarkdownService>();
     services.AddScoped<UiPackageService>();
     services.AddScoped<UiAdminPackageService>();
     services.AddScoped<UiUploadService>();
@@ -50,16 +51,34 @@ public static class UiServiceCollectionExtensions
         cookie.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         cookie.ExpireTimeSpan = TimeSpan.FromMinutes(options.SessionMinutes);
         cookie.SlidingExpiration = true;
+        cookie.LoginPath = "/login";
+        cookie.AccessDeniedPath = "/login";
 
         cookie.Events.OnRedirectToLogin = context =>
         {
-          context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+          if (context.Request.Path.StartsWithSegments("/api"))
+          {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+          }
+          else
+          {
+            context.Response.Redirect(context.RedirectUri);
+          }
+
           return Task.CompletedTask;
         };
 
         cookie.Events.OnRedirectToAccessDenied = context =>
         {
-          context.Response.StatusCode = StatusCodes.Status403Forbidden;
+          if (context.Request.Path.StartsWithSegments("/api"))
+          {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+          }
+          else
+          {
+            context.Response.Redirect(context.RedirectUri);
+          }
+
           return Task.CompletedTask;
         };
       });

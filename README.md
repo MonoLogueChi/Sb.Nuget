@@ -47,28 +47,35 @@ dotnet nuget push your-package.1.0.0.nupkg \
 
 ## Web UI
 
-Web UI 是一个 Vue SPA，源码位于 `src/Sb.Nuget.Web/ClientApp`。
+Web UI 使用 ASP.NET Core Razor Pages + HTMX，由服务端直接渲染，不使用 Vue。
 
-开发模式：
+UI 样式和本地静态资源源码位于：
 
-```bash
-# 终端 1：启动后端
-dotnet run --project src/Sb.Nuget/Sb.Nuget.csproj -- --urls http://localhost:5000
-
-# 终端 2：启动前端
-cd src/Sb.Nuget.Web/ClientApp
-bun install
-bun run dev
+```text
+src/Sb.Nuget/UI/
+  styles/
+  static/
 ```
 
-构建前端：
+构建 UI 静态资源：
 
 ```bash
-cd src/Sb.Nuget.Web/ClientApp
+cd src/Sb.Nuget/UI
+bun install
 bun run build
 ```
 
-产物输出到 `src/Sb.Nuget/wwwroot`，发布时会嵌入程序集。
+产物输出到 `src/Sb.Nuget/wwwroot`，由 Razor Pages 提供，发布时嵌入程序集。
+
+开发运行：
+
+```bash
+dotnet run --project src/Sb.Nuget/Sb.Nuget.csproj -- --urls http://localhost:5000
+```
+
+`PathBase` 是运行时配置，修改后不需要重新构建 UI。
+
+单文件发布：
 
 单文件发布：
 

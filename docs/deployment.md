@@ -315,7 +315,7 @@ Windows 下依然通过 `Sb.Nuget.cmd` 启动，以保留 `Data/.bundle` 清理�
 
 ## 10. Nginx 子路径 `/nuget/` 部署
 
-不能只靠 Nginx 把按 `/` 构建的 SPA 改到 `/nuget/`。前端资源路径、Vue Router base 和 API base 都是构建时写入的，必须重新构建前端并设置应用 `PathBase`。
+Razor Pages UI 使用运行时 `PathBase`，不需要为了不同子路径重新构建或重新发布。
 
 ### 应用配置
 
@@ -325,41 +325,23 @@ Windows 下依然通过 `Sb.Nuget.cmd` 启动，以保留 `Data/.bundle` 清理�
 "PathBase": "/nuget"
 ```
 
-### 重新构建前端并发布
+修改后重启服务即可：
 
-使用发布脚本的 `-BasePath` 参数：
+```bash
+sudo systemctl restart sbnuget
+```
+
+也可以使用发布脚本的 `-BasePath` 参数写入发布配置：
 
 ```powershell
 .\publish.ps1 -BasePath /nuget/
 ```
 
-Linux：
-
 ```bash
 pwsh ./publish.ps1 -Platform linux -BasePath /nuget/
 ```
 
-脚本会自动：
-
-- 用 `VITE_BASE_PATH=/nuget/` 构建前端
-- 将发布目录 `appsettings.json` 的 `PathBase` 设置为 `/nuget`
-
-也可以手动设置：
-
-```powershell
-$env:VITE_BASE_PATH = "/nuget/"
-.\publish.ps1
-```
-
-并同步修改 `appsettings.json`：
-
-```json
-"PathBase": "/nuget"
-```
-
-`VITE_BASE_PATH` 必须是 `/nuget/`，`PathBase` 写成 `/nuget`，两者不要带错斜杠。
-
-构建后：
+部署后：
 
 - 页面地址：`https://example.com/nuget/`
 - 源地址：`https://example.com/nuget/v3/index.json`
@@ -397,7 +379,8 @@ location /nuget/ {
 - `proxy_pass` 末尾要保留 `/nuget/`，不要把前缀剥掉
 - 应用配置 `PathBase=/nuget` 后，`/nuget/login`、`/nuget/api/ui/*`、`/nuget/v3/*` 才能正确生成
 - 不要使用 `proxy_pass http://127.0.0.1:5000/;` 再期望应用自己知道 `/nuget`；路径处理会不一致
-- 如果前端只按 `/` 构建，Nginx 改写路径后 Vue Router 和 API 仍会请求 `/api`、`/assets`，不能完整支持子路径
+- 当前 Razor Pages UI 会在运行时使用 `PathBase`，不需要为不同子路径重新构建前端
+- 如果改用静态 SPA，则前端路由和资源 base 是构建时确定的，需要单独处理
 - 如果不想重新构建前端，建议直接部署在独立域名或根路径，例如 `https://nuget.example.com/`
 
 ### 验证

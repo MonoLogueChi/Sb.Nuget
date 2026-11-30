@@ -158,6 +158,7 @@ PublishScripts/
 
 # NuGet Packages
 *.nupkg
+*.snupkg
 # The packages folder can be ignored because of Package Restore
 **/packages/*
 # except build/, which is used as an MSBuild target.
@@ -282,9 +283,12 @@ Chart.lock
 # Local development plans / documents
 plans/
 
-# Frontend dependencies and generated assets
-src/Sb.Nuget.Web/ClientApp/node_modules/
+# UI dependencies and generated assets
 src/Sb.Nuget/wwwroot/
+src/Sb.Nuget/UI/node_modules/
+
+# Single-file native extraction cache
+**/.bundle/
 
 # Local database / data directory
 DataBase/

@@ -1,0 +1,55 @@
+@page
+@model Sb.Nuget.Pages.UploadModel
+
+<section class="page">
+  <div class="page-header">
+    <h1>Upload</h1>
+    <p class="page-subtitle">Upload one or more NuGet packages and symbol packages.</p>
+  </div>
+
+  @if (Model.ReadOnly)
+  {
+    <div class="alert alert-warning">
+      <p>Uploads are disabled because this repository is in read-only mode.</p>
+    </div>
+  }
+
+  @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+  {
+    <div class="alert alert-error" role="alert">
+      <p>@Model.ErrorMessage</p>
+    </div>
+  }
+
+  <section class="card content-card">
+    <h2>Select files</h2>
+    <form method="post" enctype="multipart/form-data">
+      <label class="field">
+        <span>Package files</span>
+        <input type="file" name="files" accept=".nupkg,.snupkg" multiple />
+      </label>
+      <p class="hint">Up to @Model.MaxFiles files per upload. Only .nupkg and .snupkg are supported.</p>
+      <button type="submit" class="btn btn-primary" disabled="@(Model.ReadOnly ? "disabled" : null)">Upload packages</button>
+    </form>
+  </section>
+
+  @if (Model.Results?.Results.Count > 0)
+  {
+    <section class="card content-card results-section">
+      <h2>Upload results</h2>
+      <ul class="file-list" role="list">
+        @foreach (var result in Model.Results.Results)
+        {
+          <li class="file-row">
+            <span class="file-kind @(result.Kind == "symbol" ? "file-kind-symbol" : null)">@result.Kind</span>
+            <span class="file-name">@result.FileName</span>
+            <span class="@(result.Success ? "badge badge-success" : "badge badge-danger")">
+              @(result.Success ? "Success" : "Failed")
+            </span>
+            <span class="muted">@result.Message</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</section>

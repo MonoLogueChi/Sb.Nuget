@@ -1,0 +1,50 @@
+@page
+@model Sb.Nuget.Pages.IndexModel
+@{
+  ViewData["Title"] = "Packages";
+}
+
+<section class="page">
+  <div class="page-header">
+    <h1>Packages</h1>
+    <p class="page-subtitle">Browse packages published to this repository.</p>
+  </div>
+
+  <form class="search-form"
+        method="get"
+        asp-page="/Index"
+        hx-get="@Url.Page("/Index")"
+        hx-target="#package-results"
+        hx-push-url="true"
+        role="search">
+    <label class="visually-hidden" for="package-search">Search packages</label>
+    <input id="package-search"
+           class="search-input"
+           name="q"
+           value="@Model.Query"
+           type="search"
+           placeholder="Search by package id, tag, or description"
+           autocomplete="off"
+           spellcheck="false" />
+    <label class="field">
+      <span>Prerelease</span>
+      <select name="prerelease">
+        @if (Model.IncludePrerelease)
+        {
+          <option value="true" selected>Include prerelease</option>
+          <option value="false">Stable only</option>
+        }
+        else
+        {
+          <option value="true">Include prerelease</option>
+          <option value="false" selected>Stable only</option>
+        }
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+
+  <div id="package-results">
+    <partial name="_PackagesResults" model="Model" />
+  </div>
+</section>

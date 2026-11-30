@@ -1,0 +1,120 @@
+@model Sb.Nuget.Pages.IndexModel
+@using Sb.Nuget.Pages
+
+@if (Model.Results.Data.Count > 0)
+{
+  <ul class="package-list" role="list">
+    @foreach (var item in Model.Results.Data)
+    {
+      <li>
+        <article class="card package-card">
+          <span class="package-icon package-icon-md">
+            @if (!string.IsNullOrEmpty(item.IconUrl))
+            {
+              <img src="@item.IconUrl" alt="" loading="lazy" decoding="async" />
+            }
+            else
+            {
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <rect width="48" height="48" rx="0" fill="var(--color-icon-bg)" />
+                <path d="M24 7.5 39.5 16v16L24 40.5 8.5 32V16z" fill="none" stroke="var(--color-icon-fg)" stroke-width="2.4" stroke-linejoin="round" />
+                <path d="M8.5 16 24 24.5 39.5 16M24 24.5v16" fill="none" stroke="var(--color-icon-fg)" stroke-width="2.4" stroke-linejoin="round" />
+              </svg>
+            }
+          </span>
+
+          <div class="package-card-body">
+            <div class="package-card-title">
+              <a class="package-id" asp-page="/Package" asp-route-id="@item.Id" asp-route-version="@item.Version">@item.Id</a>
+              <span class="badge badge-version">@item.Version</span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(item.Description))
+            {
+              <p class="package-desc">@item.Description</p>
+            }
+
+            <div class="package-meta">
+              @if (item.Authors.Count > 0)
+              {
+                <span>@string.Join(", ", item.Authors)</span>
+              }
+              <span>@item.TotalDownloads.ToString("N0") downloads</span>
+            </div>
+          </div>
+        </article>
+      </li>
+    }
+  </ul>
+
+  <p class="result-count">
+    @Model.Results.TotalHits.ToString("N0") package@(Model.Results.TotalHits == 1 ? string.Empty : "s")
+  </p>
+}
+else if (!string.IsNullOrEmpty(Model.Query))
+{
+  <div class="empty-state">
+    <h2>No packages found</h2>
+    <p>No packages match “@Model.Query”. Try a different search or include prerelease versions.</p>
+  </div>
+}
+else
+{
+  <div class="empty-state">
+    <h2>No packages yet</h2>
+    <p>This repository does not contain any packages yet.</p>
+    <a class="btn btn-primary" asp-page="/Upload">Upload a package</a>
+  </div>
+}
+
+@if (Model.PageCount > 1)
+{
+  <nav class="pagination" aria-label="Pagination">
+    @if (Model.PageNumber > 1)
+    {
+      <a class="btn btn-secondary"
+         href="@Model.PageUrl(Model.PageNumber - 1)"
+         hx-get="@Model.PageUrl(Model.PageNumber - 1)"
+         hx-target="#package-results"
+         hx-push-url="true">Previous</a>
+    }
+    else
+    {
+      <span class="btn btn-secondary is-disabled" aria-disabled="true">Previous</span>
+    }
+
+    <div class="pagination-pages">
+      @foreach (var item in PaginationItems.Build(Model.PageNumber, Model.PageCount))
+      {
+        if (item is null)
+        {
+          <span class="pagination-ellipsis" aria-hidden="true">…</span>
+        }
+        else
+        {
+          <a class="pagination-page @(item == Model.PageNumber ? "is-active" : null)"
+             href="@Model.PageUrl(item.Value)"
+             hx-get="@Model.PageUrl(item.Value)"
+             hx-target="#package-results"
+             hx-push-url="true"
+             aria-current="@(item == Model.PageNumber ? "page" : null)">@item</a>
+        }
+      }
+    </div>
+
+    <span class="pagination-status">Page @Model.PageNumber of @Model.PageCount</span>
+
+    @if (Model.PageNumber < Model.PageCount)
+    {
+      <a class="btn btn-secondary"
+         href="@Model.PageUrl(Model.PageNumber + 1)"
+         hx-get="@Model.PageUrl(Model.PageNumber + 1)"
+         hx-target="#package-results"
+         hx-push-url="true">Next</a>
+    }
+    else
+    {
+      <span class="btn btn-secondary is-disabled" aria-disabled="true">Next</span>
+    }
+  </nav>
+}

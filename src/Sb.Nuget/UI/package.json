@@ -1,0 +1,15 @@
+{
+  "name": "sb-nuget-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.mjs",
+    "typecheck": "bun build.mjs --check"
+  },
+  "dependencies": {
+    "htmx.org": "^2.0.4"
+  },
+  "devDependencies": {
+    "sass": "^1.108.2"
+  }
+}

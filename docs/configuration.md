@@ -116,13 +116,13 @@ Data/
 
 覆盖窗口与上传顺序无关，只比较数据库中该版本的 `Published` 时间。
 
-使用 `PathBase` 时，前端构建需要设置相同的 base。使用发布脚本可以直接指定：
+Razor Pages UI 会在运行时根据 `PathBase` 生成页面、静态资源和链接，因此修改子路径不需要重新构建 UI。可以手动修改配置，或使用发布脚本写入发布配置：
 
 ```powershell
 .\publish.ps1 -BasePath /nuget/
 ```
 
-脚本会同时设置前端 `VITE_BASE_PATH` 和发布目录的 `PathBase`。Nginx 子路径部署的完整示例见 [deployment.md](deployment.md#10-nginx-子路径-nuget-部署)。
+Nginx 子路径部署的完整示例见 [deployment.md](deployment.md#10-nginx-子路径-nuget-部署)。
 
 ## NuGet 鉴权
 

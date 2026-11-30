@@ -1,0 +1,178 @@
+@page
+@model Sb.Nuget.Pages.ManageModel
+
+<section class="page manage-page">
+  <div class="page-header">
+    <h1>Manage packages</h1>
+    <p class="page-subtitle">
+      List or unlist individual package versions. Unlisted versions are hidden from package search
+      but remain downloadable.
+    </p>
+  </div>
+
+  @if (Model.ReadOnly)
+  {
+    <div class="alert alert-warning">
+      <p>Read-only mode is enabled. Package versions cannot be listed or unlisted.</p>
+    </div>
+  }
+
+  @if (TempData["Notice"] is string notice)
+  {
+    <div class="alert alert-success" role="status"><p>@notice</p></div>
+  }
+  @if (TempData["Error"] is string error)
+  {
+    <div class="alert alert-error" role="alert"><p>@error</p></div>
+  }
+
+  <form class="search-form" method="get" role="search">
+    <label class="visually-hidden" for="manage-search">Search packages</label>
+    <input id="manage-search"
+           class="search-input"
+           name="q"
+           value="@Model.Query"
+           type="search"
+           placeholder="Search by package ID"
+           autocomplete="off"
+           spellcheck="false" />
+    <label class="field">
+      <span>Status</span>
+      <select name="status">
+        <option value="all" selected="@(Model.Status == "all" ? "selected" : null)">All</option>
+        <option value="listed" selected="@(Model.Status == "listed" ? "selected" : null)">Listed</option>
+        <option value="unlisted" selected="@(Model.Status == "unlisted" ? "selected" : null)">Unlisted</option>
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+
+  @if (Model.Results.Data.Count > 0)
+  {
+    <form method="post">
+      <input type="hidden" name="q" value="@Model.Query" />
+      <input type="hidden" name="status" value="@Model.Status" />
+      <input type="hidden" name="page" value="@Model.PageNumber" />
+
+      <div class="manage-toolbar">
+        <label class="checkbox-field">
+          <input type="checkbox" data-select-all="manage-packages" />
+          <span>Select page</span>
+        </label>
+
+        <div class="manage-actions">
+          <span class="manage-selected">Select package versions, then choose an action.</span>
+          <button type="submit"
+                  class="btn btn-secondary btn-sm"
+                  asp-page-handler="List"
+                  disabled="@(Model.ReadOnly ? "disabled" : null)">
+            List selected
+          </button>
+          <button type="submit"
+                  class="btn btn-secondary btn-sm"
+                  asp-page-handler="Unlist"
+                  disabled="@(Model.ReadOnly ? "disabled" : null)">
+            Unlist selected
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table manage-table" data-select-table="manage-packages">
+          <thead>
+            <tr>
+              <th scope="col" class="manage-checkbox-cell"><span class="visually-hidden">Select</span></th>
+              <th scope="col">Package</th>
+              <th scope="col">Version</th>
+              <th scope="col">Status</th>
+              <th scope="col">Downloads</th>
+              <th scope="col">Published</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var item in Model.Results.Data)
+            {
+              <tr>
+                <td class="manage-checkbox-cell">
+                  <input type="checkbox"
+                         name="selected"
+                         value="@($"{item.Id}|{item.Version}")"
+                         aria-label="Select @item.Id @item.Version" />
+                </td>
+                <td>
+                  <a asp-page="/Package" asp-route-id="@item.Id" asp-route-version="@item.Version">@item.Id</a>
+                </td>
+                <td class="manage-version">
+                  @item.Version
+                  @if (item.IsPrerelease)
+                  {
+                    <span class="badge badge-prerelease badge-xs">pre</span>
+                  }
+                </td>
+                <td>
+                  <span class="@(item.Listed ? "badge badge-success" : "badge badge-warning")">
+                    @(item.Listed ? "Listed" : "Unlisted")
+                  </span>
+                </td>
+                <td>@item.Downloads.ToString("N0")</td>
+                <td>@item.Published.ToString("yyyy-MM-dd")</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    <p class="manage-result-count">
+      @Model.Results.TotalHits.ToString("N0") package version@(Model.Results.TotalHits == 1 ? string.Empty : "s")
+    </p>
+
+    @if (Model.PageCount > 1)
+    {
+      <nav class="pagination" aria-label="Pagination">
+        @if (Model.PageNumber > 1)
+        {
+          <a class="btn btn-secondary" href="@Model.PageUrl(Model.PageNumber - 1)">Previous</a>
+        }
+        else
+        {
+          <span class="btn btn-secondary is-disabled" aria-disabled="true">Previous</span>
+        }
+
+        <div class="pagination-pages">
+          @foreach (var item in Sb.Nuget.Pages.PaginationItems.Build(Model.PageNumber, Model.PageCount))
+          {
+            if (item is null)
+            {
+              <span class="pagination-ellipsis" aria-hidden="true">…</span>
+            }
+            else
+            {
+              <a class="pagination-page @(item == Model.PageNumber ? "is-active" : null)"
+                 href="@Model.PageUrl(item.Value)"
+                 aria-current="@(item == Model.PageNumber ? "page" : null)">@item</a>
+            }
+          }
+        </div>
+
+        <span class="pagination-status">Page @Model.PageNumber of @Model.PageCount</span>
+
+        @if (Model.PageNumber < Model.PageCount)
+        {
+          <a class="btn btn-secondary" href="@Model.PageUrl(Model.PageNumber + 1)">Next</a>
+        }
+        else
+        {
+          <span class="btn btn-secondary is-disabled" aria-disabled="true">Next</span>
+        }
+      </nav>
+    }
+  }
+  else
+  {
+    <div class="empty-state">
+      <h2>No package versions found</h2>
+      <p>Try a different search or status filter.</p>
+    </div>
+  }
+</section>

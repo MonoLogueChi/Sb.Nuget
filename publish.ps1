@@ -30,15 +30,7 @@ function Normalize-BasePath {
 }
 
 $normalizedBasePath = Normalize-BasePath $BasePath
-$viteBasePath = if ($normalizedBasePath) { "$normalizedBasePath/" } else { '/' }
-$env:VITE_BASE_PATH = $viteBasePath
-
-Write-Host "Frontend base path: $viteBasePath"
 Write-Host "Application PathBase: $(if ($normalizedBasePath) { $normalizedBasePath } else { '' })"
-
-if ($SkipFrontendBuild -and $normalizedBasePath) {
-  Write-Warning 'BasePath was specified with -SkipFrontendBuild. Make sure the frontend was already built with the same VITE_BASE_PATH.'
-}
 
 function Assert-Command {
   param(
@@ -56,15 +48,15 @@ Assert-Command dotnet 'Install the .NET 11 SDK from https://dotnet.microsoft.com
 if (-not $SkipFrontendBuild) {
   Assert-Command bun 'Install Bun from https://bun.sh/.'
 
-  Push-Location (Join-Path $root 'src/Sb.Nuget.Web/ClientApp')
+  Push-Location (Join-Path $root 'src/Sb.Nuget/UI')
   try {
-    Write-Host 'Installing frontend dependencies...'
+    Write-Host 'Installing UI dependencies...'
     bun install --frozen-lockfile
     if ($LASTEXITCODE -ne 0) {
       throw 'bun install failed.'
     }
 
-    Write-Host 'Building frontend...'
+    Write-Host 'Building UI assets...'
     bun run build
     if ($LASTEXITCODE -ne 0) {
       throw 'bun run build failed.'

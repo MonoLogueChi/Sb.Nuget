@@ -1,0 +1,20 @@
+@inject Microsoft.Extensions.Options.IOptions<Sb.Nuget.Web.Ui.UiOptions> UiOptions
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Sign in · @UiOptions.Value.Title</title>
+  <link rel="icon" type="image/png" href="@Url.Content("~/logo.png")" />
+  <link rel="stylesheet" href="@Url.Content("~/site.css")" />
+  <script src="@Url.Content("~/site.js")" defer></script>
+</head>
+<body class="auth-body">
+  <main class="app-main app-main-blank">
+    @RenderBody()
+  </main>
+</body>
+</html>

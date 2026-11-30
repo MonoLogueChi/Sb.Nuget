@@ -1,0 +1,82 @@
+@using System
+@using Microsoft.AspNetCore.Authentication
+@inject Sb.Nuget.Web.Ui.UiAuthService AuthService
+@inject Microsoft.Extensions.Options.IOptions<Sb.Nuget.Web.Ui.UiOptions> UiOptions
+@inject Microsoft.Extensions.Options.IOptions<Sb.Nuget.Web.Ui.UiAuthOptions> UiAuthOptions
+
+@{
+  var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+  var uiAuth = await Context.AuthenticateAsync(Sb.Nuget.Web.Ui.UiAuthConstants.Scheme);
+  var username = UiAuthOptions.Value.Enabled
+    ? AuthService.GetDisplayName(uiAuth.Principal)
+    : null;
+  var title = ViewData["Title"] as string ?? UiOptions.Value.Title;
+
+  string NavClass(string page) =>
+    currentPage.Equals(page, StringComparison.OrdinalIgnoreCase)
+      ? "nav-link is-active"
+      : "nav-link";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>@title · @UiOptions.Value.Title</title>
+  <link rel="icon" type="image/png" href="@Url.Content("~/logo.png")" />
+  <link rel="stylesheet" href="@Url.Content("~/site.css")" />
+  <script src="@Url.Content("~/htmx.min.js")" defer></script>
+  <script src="@Url.Content("~/site.js")" defer></script>
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" asp-page="/Index" aria-label="@UiOptions.Value.Title home">
+          <img class="brand-logo" src="@Url.Content("~/logo.png")" alt="" />
+          <span class="brand-name">@UiOptions.Value.Title</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main">
+          <a class="@NavClass("/Index")" asp-page="/Index">Packages</a>
+          <a class="@NavClass("/Upload")" asp-page="/Upload">Upload</a>
+          <a class="@NavClass("/Configure")" asp-page="/Configure">Configure</a>
+          <a class="@NavClass("/Manage")" asp-page="/Manage">Manage</a>
+          <a class="@NavClass("/Stats")" asp-page="/Stats">Stats</a>
+        </nav>
+
+        <div class="user-area">
+          @if (!string.IsNullOrEmpty(username))
+          {
+            <span class="user-name" title="@username">
+              <svg class="user-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                <path d="M4 16.5c.8-2.6 3.1-4 6-4s5.2 1.4 6 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span class="user-name-text">@username</span>
+            </span>
+            <form method="post" asp-page="/Logout">
+              <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+            </form>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="app-main">
+      @RenderBody()
+    </main>
+
+    <footer class="app-footer">
+      <span>@UiOptions.Value.Title</span>
+      <span aria-hidden="true">·</span>
+      <span>NuGet package repository</span>
+    </footer>
+  </div>
+</body>
+</html>
