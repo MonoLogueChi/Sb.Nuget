@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import * as sass from 'sass'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const output = join(here, '..', 'wwwroot')
+const output = join(here, 'dist')
 const checkOnly = process.argv.includes('--check')
 
 if (!checkOnly) {

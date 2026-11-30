@@ -25,8 +25,4 @@ public class UiOptions
   /// </summary>
   public int MaxUploadFiles { get; set; } = 20;
 
-  /// <summary>
-  /// Whether to serve the frontend from embedded assembly resources.
-  /// </summary>
-  public bool UseEmbeddedAssets { get; set; }
 }

@@ -337,8 +337,7 @@ nuget setApiKey "replace-with-a-long-random-key" `
   "Title": "Sb.Nuget",
   "SourceName": "Sb.Nuget",
   "PageSize": 20,
-  "MaxUploadFiles": 20,
-  "UseEmbeddedAssets": false
+  "MaxUploadFiles": 20
 }
 ```
 
@@ -348,7 +347,8 @@ nuget setApiKey "replace-with-a-long-random-key" `
 | `SourceName` | Configure 页面显示的默认 NuGet 源名称 |
 | `PageSize` | 包列表每页数量 |
 | `MaxUploadFiles` | 单次批量上传文件数上限 |
-| `UseEmbeddedAssets` | 是否强制使用程序集内嵌前端；发布时通常由程序自动判断 |
+
+UI 静态资源始终从程序集内嵌资源 `ui/**` 提供，不需要 `wwwroot` 目录。
 
 ## 数据库
 

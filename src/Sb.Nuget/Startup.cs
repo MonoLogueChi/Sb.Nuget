@@ -136,28 +136,11 @@ public class Startup
     // Force UI auth validation at startup.
     _ = app.ApplicationServices.GetRequiredService<IOptions<UiAuthOptions>>().Value;
 
-    var uiOptions = Configuration.GetSection("Ui").Get<UiOptions>() ?? new UiOptions();
-
-    if (!env.IsDevelopment() || uiOptions.UseEmbeddedAssets)
-    {
-      try
-      {
-        var embeddedProvider = new ManifestEmbeddedFileProvider(
-          typeof(Startup).Assembly,
-          "wwwroot");
-
-        if (embeddedProvider.GetFileInfo("site.css").Exists)
-        {
-          env.WebRootFileProvider = embeddedProvider;
-        }
-      }
-      catch (Exception exception)
-      {
-        logger.LogDebug(
-          exception,
-          "Embedded UI assets were not found; using the physical wwwroot directory.");
-      }
-    }
+    // All UI assets are embedded in the assembly. There is intentionally no
+    // physical wwwroot directory in source or in the publish output.
+    env.WebRootFileProvider = new ManifestEmbeddedFileProvider(
+      typeof(Startup).Assembly,
+      "ui");
 
     // Authentication must run before static files and Razor Pages.
     app.UseAuthentication();

@@ -19,8 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="wwwroot/**" />
-    <Content Update="wwwroot/**" CopyToPublishDirectory="Never" />
+    <EmbeddedResource Include="UI/dist/**"
+                      LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Update="UI/dist/**"
+             CopyToOutputDirectory="Never"
+             CopyToPublishDirectory="Never" />
     <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
 

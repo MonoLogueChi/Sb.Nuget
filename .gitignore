@@ -284,7 +284,6 @@ Chart.lock
 plans/
 
 # UI dependencies and generated assets
-src/Sb.Nuget/wwwroot/
 src/Sb.Nuget/UI/node_modules/
 
 # Single-file native extraction cache
@@ -296,3 +295,4 @@ DataBase/
 Data/
 # Runtime logs
 Logs/
+src/Sb.Nuget/UI/dist/

@@ -65,7 +65,7 @@ bun install
 bun run build
 ```
 
-产物输出到 `src/Sb.Nuget/wwwroot`，由 Razor Pages 提供，发布时嵌入程序集。
+产物输出到 `src/Sb.Nuget/UI/dist`，然后作为 `ui/**` 嵌入程序集。源码和发布目录都不需要 `wwwroot`。
 
 开发运行：
 
