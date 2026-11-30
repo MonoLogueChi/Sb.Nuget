@@ -2,7 +2,8 @@
   color: var(--color-text-muted);
 }
 
-.is-hidden {
+.is-hidden,
+[hidden] {
   display: none !important;
 }
 

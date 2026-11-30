@@ -22,14 +22,38 @@
   }
 
   <section class="card content-card">
-    <h2>Select files</h2>
     <form method="post" enctype="multipart/form-data">
-      <label class="field">
-        <span>Package files</span>
-        <input type="file" name="files" accept=".nupkg,.snupkg" multiple />
+      <label class="dropzone" data-dropzone>
+        <input class="visually-hidden"
+               type="file"
+               name="files"
+               accept=".nupkg,.snupkg"
+               multiple
+               aria-label="Choose package files" />
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+          <path d="M24 31V9M15 18l9-9 9 9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M9 29v7a5 5 0 0 0 5 5h20a5 5 0 0 0 5-5v-7" stroke-linecap="round" />
+        </svg>
+        <p class="dropzone-title">Choose files or drag them here</p>
+        <p class="dropzone-sub">Select one or more .nupkg or .snupkg files.</p>
+        <p class="dropzone-hint">Up to @Model.MaxFiles files per upload.</p>
       </label>
-      <p class="hint">Up to @Model.MaxFiles files per upload. Only .nupkg and .snupkg are supported.</p>
-      <button type="submit" class="btn btn-primary" disabled="@(Model.ReadOnly ? "disabled" : null)">Upload packages</button>
+
+      <div class="selected-files" data-selected-files hidden>
+        <div class="selected-files-header">
+          <h2>Selected files</h2>
+          <span class="muted" data-selected-count></span>
+        </div>
+        <ul class="file-list" data-selected-list></ul>
+      </div>
+
+      <div class="upload-actions">
+        <button type="submit"
+                class="btn btn-primary"
+                disabled="@(Model.ReadOnly ? "disabled" : null)">
+          Upload packages
+        </button>
+      </div>
     </form>
   </section>
 

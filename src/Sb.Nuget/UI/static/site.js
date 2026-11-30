@@ -45,6 +45,85 @@
     });
   });
 
+  function setupDropzones() {
+    document.querySelectorAll('[data-dropzone]').forEach((dropzone) => {
+      const input = dropzone.querySelector('input[type="file"]');
+      const selectedFiles = document.querySelector('[data-selected-files]');
+      const selectedList = document.querySelector('[data-selected-list]');
+      const selectedCount = document.querySelector('[data-selected-count]');
+
+      if (!input || !selectedFiles || !selectedList || !selectedCount) {
+        return;
+      }
+
+      const render = () => {
+        const files = Array.from(input.files ?? []);
+        selectedFiles.hidden = files.length === 0;
+        selectedCount.textContent = `${files.length} file${files.length === 1 ? '' : 's'} selected`;
+        selectedList.replaceChildren();
+
+        for (const file of files) {
+          const row = document.createElement('li');
+          row.className = 'file-row';
+
+          const kind = document.createElement('span');
+          kind.className = file.name.toLowerCase().endsWith('.snupkg')
+            ? 'file-kind file-kind-symbol'
+            : 'file-kind';
+          kind.textContent = file.name.toLowerCase().endsWith('.snupkg') ? 'symbol' : 'package';
+
+          const name = document.createElement('span');
+          name.className = 'file-name';
+          name.textContent = file.name;
+
+          const size = document.createElement('span');
+          size.className = 'file-size';
+          size.textContent = formatBytes(file.size);
+
+          row.append(kind, name, size);
+          selectedList.append(row);
+        }
+      };
+
+      input.addEventListener('change', render);
+
+      ['dragenter', 'dragover'].forEach((type) => {
+        dropzone.addEventListener(type, (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          dropzone.classList.add('is-dragging');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((type) => {
+        dropzone.addEventListener(type, (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          dropzone.classList.remove('is-dragging');
+        });
+      });
+
+      dropzone.addEventListener('drop', (event) => {
+        if (event.dataTransfer?.files?.length) {
+          input.files = event.dataTransfer.files;
+          render();
+        }
+      });
+    });
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupDropzones);
+  } else {
+    setupDropzones();
+  }
+
   async function copyText(text) {
     try {
       if (navigator.clipboard && window.isSecureContext) {

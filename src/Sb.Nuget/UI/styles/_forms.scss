@@ -70,9 +70,33 @@ input[type='checkbox'] {
   }
 }
 
+.search-filter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+
+  select {
+    width: auto;
+    padding: 0.35rem 1.7rem 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
 @include mixins.respond(md) {
   .search-form {
     flex-wrap: wrap;
+
+    .search-filter {
+      flex: 1;
+      border-left: 0;
+      padding-left: 0;
+    }
 
     .btn {
       width: 100%;

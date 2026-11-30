@@ -26,17 +26,17 @@
            placeholder="Search by package id, tag, or description"
            autocomplete="off"
            spellcheck="false" />
-    <label class="field">
+    <label class="search-filter">
       <span>Prerelease</span>
       <select name="prerelease">
         @if (Model.IncludePrerelease)
         {
-          <option value="true" selected>Include prerelease</option>
+          <option value="true" selected>Include</option>
           <option value="false">Stable only</option>
         }
         else
         {
-          <option value="true">Include prerelease</option>
+          <option value="true">Include</option>
           <option value="false" selected>Stable only</option>
         }
       </select>

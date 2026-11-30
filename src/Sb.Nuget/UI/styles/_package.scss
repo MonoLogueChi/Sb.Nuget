@@ -327,7 +327,9 @@
   border: 2px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  cursor: pointer;
   text-align: center;
+  user-select: none;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 
   &.is-dragging {
@@ -436,6 +438,11 @@
 .upload-actions {
   display: flex;
   justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+.selected-files {
+  margin-top: var(--space-5);
 }
 
 .upload-progress {
