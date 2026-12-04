@@ -46,11 +46,11 @@ public sealed class ManageModel : PageModel
   public async Task<IActionResult> OnGetAsync(
     string q = null,
     string status = "all",
-    int page = 1)
+    int pageNumber = 1)
   {
     Query = q?.Trim() ?? string.Empty;
     Status = status is "listed" or "unlisted" ? status : "all";
-    PageNumber = Math.Max(1, page);
+    PageNumber = Math.Max(1, pageNumber);
 
     Results = await _packages.SearchAsync(
       Query,
@@ -67,18 +67,18 @@ public sealed class ManageModel : PageModel
     string[] selected,
     string q = null,
     string status = "all",
-    int page = 1)
+    int pageNumber = 1)
   {
-    return UpdateAsync(selected, listed: true, q, status, page);
+    return UpdateAsync(selected, listed: true, q, status, pageNumber);
   }
 
   public Task<IActionResult> OnPostUnlistAsync(
     string[] selected,
     string q = null,
     string status = "all",
-    int page = 1)
+    int pageNumber = 1)
   {
-    return UpdateAsync(selected, listed: false, q, status, page);
+    return UpdateAsync(selected, listed: false, q, status, pageNumber);
   }
 
   private async Task<IActionResult> UpdateAsync(
@@ -86,19 +86,19 @@ public sealed class ManageModel : PageModel
     bool listed,
     string q,
     string status,
-    int page)
+    int pageNumber)
   {
     if (ReadOnly)
     {
       TempData["Error"] = "Package management is disabled in read-only mode.";
-      return RedirectToPage("/Manage", new { q, status, page });
+      return RedirectToPage("/Manage", new { q, status, pageNumber });
     }
 
     var packages = ParseSelected(selected);
     if (packages.Count == 0)
     {
       TempData["Error"] = "No package versions were selected.";
-      return RedirectToPage("/Manage", new { q, status, page });
+      return RedirectToPage("/Manage", new { q, status, pageNumber });
     }
 
     var result = await _packages.SetListedAsync(
@@ -115,7 +115,7 @@ public sealed class ManageModel : PageModel
         $"{result.Failed} package version(s) could not be updated. {string.Join(" ", result.Failures)}";
     }
 
-    return RedirectToPage("/Manage", new { q, status, page });
+    return RedirectToPage("/Manage", new { q, status, pageNumber });
   }
 
   private static List<UiAdminPackageKeyDto> ParseSelected(string[] selected)
@@ -147,13 +147,13 @@ public sealed class ManageModel : PageModel
     _ => null,
   };
 
-  public string PageUrl(int page)
+  public string PageUrl(int pageNumber)
   {
     return Url.Page("/Manage", new
     {
       q = string.IsNullOrEmpty(Query) ? null : Query,
       status = Status == "all" ? null : Status,
-      page = page > 1 ? page : (int?)null,
+      pageNumber = pageNumber > 1 ? pageNumber : (int?)null,
     }) ?? "/";
   }
 }

@@ -47,11 +47,11 @@ public sealed class IndexModel : PageModel
 
   public async Task<IActionResult> OnGetAsync(
     string q = null,
-    int page = 1,
+    int pageNumber = 1,
     bool prerelease = true)
   {
     Query = q?.Trim() ?? string.Empty;
-    PageNumber = Math.Max(1, page);
+    PageNumber = Math.Max(1, pageNumber);
     IncludePrerelease = prerelease;
 
     var uiAuth = await HttpContext.AuthenticateAsync(UiAuthConstants.Scheme);
@@ -74,12 +74,12 @@ public sealed class IndexModel : PageModel
     return Page();
   }
 
-  public string PageUrl(int page)
+  public string PageUrl(int pageNumber)
   {
     var values = new
     {
       q = string.IsNullOrEmpty(Query) ? null : Query,
-      page = page > 1 ? page : (int?)null,
+      pageNumber = pageNumber > 1 ? pageNumber : (int?)null,
       prerelease = IncludePrerelease ? (bool?)null : false,
     };
 
