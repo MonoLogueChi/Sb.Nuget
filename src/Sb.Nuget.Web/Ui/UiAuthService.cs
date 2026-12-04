@@ -32,15 +32,26 @@ public class UiAuthService
   /// <returns>Whether the credentials are valid.</returns>
   public bool ValidateCredentials(string username, string password)
   {
+    return ValidateCredentialsAndGetUser(username, password) != null;
+  }
+
+  /// <summary>
+  /// Validates a username and password and returns the matching configured user.
+  /// </summary>
+  /// <param name="username">The submitted username.</param>
+  /// <param name="password">The submitted password.</param>
+  /// <returns>The matching user, or <see langword="null"/> when the credentials are invalid.</returns>
+  public UiUserOptions ValidateCredentialsAndGetUser(string username, string password)
+  {
     if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
     {
-      return false;
+      return null;
     }
 
     var users = _options.Value.Users;
     if (users == null)
     {
-      return false;
+      return null;
     }
 
     var passwordBytes = Encoding.UTF8.GetBytes(password);
@@ -56,10 +67,29 @@ public class UiAuthService
       var expectedBytes = Encoding.UTF8.GetBytes(user.Password ?? string.Empty);
 
       return expectedBytes.Length == passwordBytes.Length &&
-        CryptographicOperations.FixedTimeEquals(expectedBytes, passwordBytes);
+        CryptographicOperations.FixedTimeEquals(expectedBytes, passwordBytes)
+        ? user
+        : null;
     }
 
-    return false;
+    return null;
+  }
+
+  /// <summary>
+  /// Determines whether a UI principal is an administrator.
+  /// </summary>
+  /// <param name="principal">The UI principal.</param>
+  /// <returns>
+  /// <see langword="true"/> for administrators, or when UI authentication is disabled.
+  /// </returns>
+  public bool IsAdmin(ClaimsPrincipal principal)
+  {
+    if (!_options.Value.Enabled)
+    {
+      return true;
+    }
+
+    return principal?.IsInRole(nameof(UiUserRole.Admin)) == true;
   }
 
   /// <summary>

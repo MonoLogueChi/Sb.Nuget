@@ -74,6 +74,7 @@ public class SbNugetTestApplication : WebApplicationFactory<Startup>
           { "UiAuth:Enabled", "true" },
           { "UiAuth:Users:0:Username", "test" },
           { "UiAuth:Users:0:Password", "test" },
+          { "UiAuth:Users:0:Role", "Admin" },
         };
         _inMemoryConfiguration?.Invoke(dict);
 

@@ -96,4 +96,26 @@ public class UiUserOptions
   /// The plain-text password.
   /// </summary>
   public string Password { get; set; }
+
+  /// <summary>
+  /// The user's role. <see cref="UiUserRole.Admin"/> users can upload packages and
+  /// use the package management page.
+  /// </summary>
+  public UiUserRole Role { get; set; } = UiUserRole.User;
+}
+
+/// <summary>
+/// The roles available to UI users.
+/// </summary>
+public enum UiUserRole
+{
+  /// <summary>
+  /// A normal read-only UI user.
+  /// </summary>
+  User,
+
+  /// <summary>
+  /// An administrator who can upload and manage packages.
+  /// </summary>
+  Admin,
 }

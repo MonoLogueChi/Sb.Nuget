@@ -63,7 +63,10 @@ else
   <div class="empty-state">
     <h2>No packages yet</h2>
     <p>This repository does not contain any packages yet.</p>
-    <a class="btn btn-primary" asp-page="/Upload">Upload a package</a>
+    @if (Model.IsAdmin)
+    {
+      <a class="btn btn-primary" asp-page="/Upload">Upload a package</a>
+    }
   </div>
 }
 

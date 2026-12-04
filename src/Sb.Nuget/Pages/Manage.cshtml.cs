@@ -11,7 +11,7 @@ using Sb.Nuget.Web.Ui;
 
 namespace Sb.Nuget.Pages;
 
-[Authorize(Policy = UiAuthConstants.Policy)]
+[Authorize(Policy = UiAuthConstants.AdminPolicy)]
 public sealed class ManageModel : PageModel
 {
   private const int PageSizeValue = 50;

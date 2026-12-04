@@ -10,6 +10,7 @@
   var username = UiAuthOptions.Value.Enabled
     ? AuthService.GetDisplayName(uiAuth.Principal)
     : null;
+  var isAdmin = AuthService.IsAdmin(uiAuth.Principal);
   var title = ViewData["Title"] as string ?? UiOptions.Value.Title;
 
   string NavClass(string page) =>
@@ -44,9 +45,15 @@
 
         <nav class="site-nav" aria-label="Main">
           <a class="@NavClass("/Index")" asp-page="/Index">Packages</a>
-          <a class="@NavClass("/Upload")" asp-page="/Upload">Upload</a>
+          @if (isAdmin)
+          {
+            <a class="@NavClass("/Upload")" asp-page="/Upload">Upload</a>
+          }
           <a class="@NavClass("/Configure")" asp-page="/Configure">Configure</a>
-          <a class="@NavClass("/Manage")" asp-page="/Manage">Manage</a>
+          @if (isAdmin)
+          {
+            <a class="@NavClass("/Manage")" asp-page="/Manage">Manage</a>
+          }
           <a class="@NavClass("/Stats")" asp-page="/Stats">Stats</a>
         </nav>
 

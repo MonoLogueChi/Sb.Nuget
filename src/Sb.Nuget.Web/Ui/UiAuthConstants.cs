@@ -16,6 +16,11 @@ public static class UiAuthConstants
   public const string Policy = "SbNugetUiUser";
 
   /// <summary>
+  /// The name of the UI administrator authorization policy.
+  /// </summary>
+  public const string AdminPolicy = "SbNugetUiAdmin";
+
+  /// <summary>
   /// The name of the login rate limiting policy.
   /// </summary>
   public const string LoginRateLimitPolicy = "ui-login";

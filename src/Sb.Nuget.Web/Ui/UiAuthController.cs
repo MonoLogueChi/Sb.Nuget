@@ -43,15 +43,19 @@ public class UiAuthController : ControllerBase
   [HttpPost("login")]
   public async Task<IActionResult> LoginAsync([FromBody] UiLoginRequest request)
   {
-    if (request == null ||
-        !_auth.ValidateCredentials(request.Username, request.Password))
+    var user = request == null
+      ? null
+      : _auth.ValidateCredentialsAndGetUser(request.Username, request.Password);
+
+    if (user == null)
     {
       return Unauthorized(new { message = "Invalid username or password." });
     }
 
     var claims = new[]
     {
-      new Claim(ClaimTypes.Name, request.Username),
+      new Claim(ClaimTypes.Name, user.Username),
+      new Claim(ClaimTypes.Role, user.Role.ToString()),
     };
 
     var identity = new ClaimsIdentity(claims, UiAuthConstants.Scheme);
@@ -67,7 +71,7 @@ public class UiAuthController : ControllerBase
         ExpiresUtc = expiresUtc,
       });
 
-    return Ok(new UiUserDto { Username = request.Username });
+    return Ok(new UiUserDto { Username = user.Username });
   }
 
   /// <summary>

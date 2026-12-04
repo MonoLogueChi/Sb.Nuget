@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -12,14 +13,20 @@ namespace Sb.Nuget.Pages;
 public sealed class IndexModel : PageModel
 {
   private readonly UiPackageService _packages;
+  private readonly UiAuthService _auth;
   private readonly IOptions<UiOptions> _uiOptions;
 
-  public IndexModel(UiPackageService packages, IOptions<UiOptions> uiOptions)
+  public IndexModel(
+    UiPackageService packages,
+    UiAuthService auth,
+    IOptions<UiOptions> uiOptions)
   {
     ArgumentNullException.ThrowIfNull(packages);
+    ArgumentNullException.ThrowIfNull(auth);
     ArgumentNullException.ThrowIfNull(uiOptions);
 
     _packages = packages;
+    _auth = auth;
     _uiOptions = uiOptions;
   }
 
@@ -31,6 +38,8 @@ public sealed class IndexModel : PageModel
   public int PageNumber { get; private set; } = 1;
 
   public bool IncludePrerelease { get; private set; } = true;
+
+  public bool IsAdmin { get; private set; }
 
   public int PageSize => Math.Max(1, _uiOptions.Value.PageSize);
 
@@ -44,6 +53,9 @@ public sealed class IndexModel : PageModel
     Query = q?.Trim() ?? string.Empty;
     PageNumber = Math.Max(1, page);
     IncludePrerelease = prerelease;
+
+    var uiAuth = await HttpContext.AuthenticateAsync(UiAuthConstants.Scheme);
+    IsAdmin = _auth.IsAdmin(uiAuth.Principal);
 
     Results = await _packages.SearchAsync(
       Query,

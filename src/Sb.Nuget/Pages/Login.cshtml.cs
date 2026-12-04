@@ -54,8 +54,11 @@ public sealed class LoginModel : PageModel
       return RedirectToPage("/Index");
     }
 
-    if (!ModelState.IsValid ||
-        !_auth.ValidateCredentials(Input.Username, Input.Password))
+    var user = ModelState.IsValid
+      ? _auth.ValidateCredentialsAndGetUser(Input.Username, Input.Password)
+      : null;
+
+    if (user == null)
     {
       ErrorMessage = "Invalid username or password.";
       return Page();
@@ -63,7 +66,8 @@ public sealed class LoginModel : PageModel
 
     var claims = new[]
     {
-      new Claim(ClaimTypes.Name, Input.Username),
+      new Claim(ClaimTypes.Name, user.Username),
+      new Claim(ClaimTypes.Role, user.Role.ToString()),
     };
     var identity = new ClaimsIdentity(claims, UiAuthConstants.Scheme);
     var principal = new ClaimsPrincipal(identity);

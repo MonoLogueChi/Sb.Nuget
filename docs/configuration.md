@@ -318,16 +318,21 @@ nuget setApiKey "replace-with-a-long-random-key" `
   "CookieName": "SbNuget.Ui",
   "SessionMinutes": 480,
   "Users": [
-    { "Username": "admin", "Password": "change-me" }
+    { "Username": "admin", "Password": "change-me", "Role": "Admin" },
+    { "Username": "reader", "Password": "change-me-too", "Role": "User" }
   ]
 }
 ```
 
 说明：
 
+- `Role: "Admin"`：可以访问 Upload、Manage，并调用上传和 List/Unlist API
+- `Role: "User"`：只读用户，不显示 Upload 和 Manage 页面
+- `Role` 省略时默认为 `User`
+- 至少应配置一个 `Admin` 用户，否则没有用户能上传或管理包
 - 密码按明文保存，仅适合本地或内网部署
 - 生产环境请通过环境变量或 secrets 注入，不要提交真实密码
-- `Enabled: false` 时跳过 UI 登录
+- `Enabled: false` 时跳过 UI 登录，并视为拥有管理权限（仅适合本地开发）
 - UI Cookie 与 NuGet API Key / Basic Auth 不共享
 
 ## Web UI 选项

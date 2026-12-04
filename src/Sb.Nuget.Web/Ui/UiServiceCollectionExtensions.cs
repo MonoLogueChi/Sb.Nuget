@@ -29,6 +29,7 @@ public static class UiServiceCollectionExtensions
     services.AddSbNugetOptions<UiOptions>("Ui");
 
     services.AddSingleton<IAuthorizationHandler, UiAuthHandler>();
+    services.AddSingleton<IAuthorizationHandler, UiAdminHandler>();
     services.AddSingleton<UiAuthService>();
     services.AddSingleton<UiMarkdownService>();
     services.AddScoped<UiPackageService>();
@@ -52,7 +53,7 @@ public static class UiServiceCollectionExtensions
         cookie.ExpireTimeSpan = TimeSpan.FromMinutes(options.SessionMinutes);
         cookie.SlidingExpiration = true;
         cookie.LoginPath = "/login";
-        cookie.AccessDeniedPath = "/login";
+        cookie.AccessDeniedPath = "/";
 
         cookie.Events.OnRedirectToLogin = context =>
         {
@@ -76,7 +77,7 @@ public static class UiServiceCollectionExtensions
           }
           else
           {
-            context.Response.Redirect(context.RedirectUri);
+            context.Response.Redirect($"{context.Request.PathBase}/");
           }
 
           return Task.CompletedTask;
@@ -89,6 +90,12 @@ public static class UiServiceCollectionExtensions
       {
         policy.AddAuthenticationSchemes(UiAuthConstants.Scheme);
         policy.AddRequirements(new UiAuthRequirement());
+      });
+
+      options.AddPolicy(UiAuthConstants.AdminPolicy, policy =>
+      {
+        policy.AddAuthenticationSchemes(UiAuthConstants.Scheme);
+        policy.AddRequirements(new UiAdminRequirement());
       });
     });
 

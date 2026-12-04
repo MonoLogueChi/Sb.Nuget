@@ -181,6 +181,7 @@ public class UiPackagesController : ControllerBase
   /// <param name="cancellationToken">A token to cancel the request.</param>
   /// <returns>The per-file upload results.</returns>
   [HttpPost]
+  [Authorize(Policy = UiAuthConstants.AdminPolicy)]
   public async Task<IActionResult> UploadAsync(
     [FromForm] List<IFormFile> files,
     CancellationToken cancellationToken)

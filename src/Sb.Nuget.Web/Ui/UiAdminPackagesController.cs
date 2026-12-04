@@ -13,7 +13,7 @@ namespace Sb.Nuget.Web.Ui;
 /// Package management endpoints for the UI.
 /// </summary>
 [ApiController]
-[Authorize(Policy = UiAuthConstants.Policy)]
+[Authorize(Policy = UiAuthConstants.AdminPolicy)]
 [Route("api/ui/admin/packages")]
 public sealed class UiAdminPackagesController : ControllerBase
 {
